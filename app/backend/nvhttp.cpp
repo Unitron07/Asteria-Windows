@@ -1,6 +1,8 @@
+#include "nvhttp.h"
 #include "nvcomputer.h"
 #include <Limelight.h>
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QUuid>
 #include <QtNetwork/QNetworkReply>
@@ -9,10 +11,13 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QXmlStreamReader>
-#include <QSslKey>
 #include <QImageReader>
 #include <QtEndian>
 #include <QNetworkProxy>
+#include <QTextStream>
+
+#include <stdexcept>
+#include <string.h>
 
 #define FAST_FAIL_TIMEOUT_MS 2000
 #define REQUEST_TIMEOUT_MS 5000
