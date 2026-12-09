@@ -20,17 +20,17 @@ published build and the benchmark reference.
 | Upstream sync: optional `UPSTREAM_SYNC_TOKEN`, rejected pushes reported | #74 | Merged |
 | Pacer aggregate surface budget (9), rebased onto upstream's Pacer fixes | #58 | Merged |
 | Native PyroWave retry within one frame period (Phase 2 step 3) | #78 | Draft: CI and owner smoke |
+| Moonlight `3311ef3b` sync and common-c `ff76040`, PyroWave patch kept on Vibepollo's wire values | this sync PR | Draft: CI and owner smoke |
 
 ### Open items and blockers
 
-- **common-c `b4ee1ce` (#75) collides with PyroWave.** Upstream added MPEG-2 and
-  H.263+ using PyroWave's bits: `SCM_MPEG2 = 0x00800000 = SCM_PYROWAVE`,
-  `SCM_H263P = 0x02000000 = SCM_PYROWAVE_HDR10` and
-  `VIDEO_FORMAT_MPEG2 = 0x00010000 = VIDEO_FORMAT_PYROWAVE`. The P1a patch also no
-  longer applies. The SCM bits are host-advertised, so new PyroWave bits must be
-  agreed with the Vibepollo host before any further common-c update. Do not merge #75.
-  Proposed new values are in [Nonary/Vibepollo#790](https://github.com/Nonary/Vibepollo/issues/790)
-  and draft [Nonary/Vibepollo#791](https://github.com/Nonary/Vibepollo/pull/791).
+- **PyroWave/MPEG-2 value overlap.** Upstream common-c uses PyroWave's former values
+  for MPEG-2/H.263+. Asteria now keeps its client-local PyroWave value clear of them
+  and keeps Vibepollo's wire values, telling the two apart by DESCRIBE; see
+  [COMMON_C_FF76040.md](COMMON_C_FF76040.md). New values are proposed in
+  moonlight-common-c#179; Vibepollo keeps its current values (Nonary/Vibepollo#791 closed).
+- **Next upstream sync:** Moonlight's Dec 8-9 logger API change and pairing move to
+  moonlight-common-c (`cd84021d`, common-c `81cdfa0`) were deliberately left for later.
 - **Prebuilt dependencies:** Asteria builds from the hash-pinned v19 archives in
   `scripts/baseline-deps.json`; upstream's setup scripts now name v21. Moving to v21
   needs a separate change with verified hashes.
