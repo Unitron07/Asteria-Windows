@@ -30,7 +30,7 @@ updates are documentation-only. v0.1.0 evidence below remains historical.
 The contract is Vibepollo at `8a8c4b03a280ab9f567beb380110abb80f5220b8`, codec
 `186f0393b77f7755953b5ecde994bb1cec2e4155`, bitstream ID `186f0393`, C API 0.6.0.
 Only SDR 8-bit 4:2:0 is advertised: `SCM_PYROWAVE=0x00800000`, client format
-`0x010000`, exact DESCRIBE `a=rtpmap:99 PYROWAVE/90000` and exactly one valid,
+`0x01000000` (moved from `0x010000` with common-c `ff76040`), exact DESCRIBE `a=rtpmap:99 PYROWAVE/90000` and exactly one valid,
 matching `a=x-ss-pyrowave.bitstream:186f0393`; ANNOUNCE uses `bitStreamFormat=3`.
 No record-feature or adaptive-FEC attribute is sent, preserving compatibility framing.
 
@@ -49,7 +49,11 @@ Malformed independent frames clear decoder state and can recover on the next fra
 runtime/presentation failure ends the attempt. Retry is manual: choose a standard
 codec and reconnect. No hot switch or automatic host launch/resume replay occurs.
 
-The reviewed common-c gitlink is `94c65fd364d17b223f00a8763c9a5d94a66cb8dd`.
+The reviewed common-c gitlink is `ff760406382ab819c1d371e954ac6a3de4f9984a`.
+Upstream now uses `SCM_PYROWAVE`/`SCM_PYROWAVE_HDR10`'s values for MPEG-2/H.263+
+and `bitStreamFormat=3` for MPEG-2. Asteria keeps Vibepollo's wire values and only
+negotiates PyroWave when DESCRIBE carries the PyroWave rtpmap and bitstream ID; see
+[the ff76040 review](COMMON_C_FF76040.md).
 `scripts/pyrowave/common-c-p1a.patch` is a maintained, separately reviewable delta
 to Limelight constants, strict SDP validation, ANNOUNCE and opaque-picture
 validation. qmake verifies the pin and applies it idempotently; the explicit
@@ -212,12 +216,13 @@ require full readiness and decode to fixed I420 CPU planes.
 
 | Profile | Server SCM bit | Client-local format bit |
 | --- | --- | --- |
-| SDR 4:2:0 | `0x00800000` | `0x010000` |
-| SDR 4:4:4 | `0x01000000` | `0x020000` |
-| HDR10 4:2:0 | `0x02000000` | `0x040000` |
-| HDR10 4:4:4 | `0x04000000` | `0x080000` |
+| SDR 4:2:0 | `0x00800000` | `0x01000000` |
+| SDR 4:4:4 | `0x01000000` | `0x02000000` |
+| HDR10 4:2:0 | `0x02000000` | `0x04000000` |
+| HDR10 4:4:4 | `0x04000000` | `0x08000000` |
 
-Client-local `VIDEO_FORMAT_MASK_PYROWAVE=0x0F0000`. Future SDP DESCRIBE recognizes
+Client-local `VIDEO_FORMAT_MASK_PYROWAVE=0x0F000000`. The server SCM bits are
+Vibepollo's current values; moonlight-common-c#179 proposes `0x08000000`-`0x40000000`. Future SDP DESCRIBE recognizes
 `a=rtpmap:99 PYROWAVE/90000` and `a=x-ss-pyrowave.bitstream:186f0393`.
 The initial live target is SDR 4:2:0 compatibility framing. HDR bits are documented
 for collision/negotiation review only; no 10-bit support is claimed or enabled.

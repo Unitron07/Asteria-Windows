@@ -5,7 +5,7 @@ $SourceRoot = (Resolve-Path -LiteralPath $SourceRoot).Path
 $checkout = Join-Path $SourceRoot 'moonlight-common-c/moonlight-common-c'
 $patch = Join-Path $SourceRoot 'scripts/pyrowave/common-c-p1a.patch'
 $revision = git -C $checkout rev-parse HEAD
-if ($LASTEXITCODE -or $revision -cne '94c65fd364d17b223f00a8763c9a5d94a66cb8dd') {
+if ($LASTEXITCODE -or $revision -cne 'ff760406382ab819c1d371e954ac6a3de4f9984a') {
     throw 'Unexpected common-c gitlink; initialize the pinned submodule before applying P1a'
 }
 git -C $checkout apply --reverse --check $patch 2>$null

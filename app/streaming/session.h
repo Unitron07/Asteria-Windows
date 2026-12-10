@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QMap>
 #include <QSemaphore>
 #include <QQuickWindow>
 #ifdef PYROWAVE_EXPERIMENTAL
@@ -77,6 +78,9 @@ public:
             {SCM_AV1_MAIN10, VIDEO_FORMAT_AV1_MAIN10},
             {SCM_AV1_HIGH8_444, VIDEO_FORMAT_AV1_HIGH8_444},
             {SCM_AV1_HIGH10_444, VIDEO_FORMAT_AV1_HIGH10_444},
+            // SCM_PYROWAVE and SCM_PYROWAVE_HDR10 equal SCM_MPEG2 and SCM_H263P, so an
+            // MPEG-2 host also looks PyroWave-capable here; RTSP DESCRIBE validation
+            // refuses it before streaming. They also cover those bits for the assert below.
             {SCM_PYROWAVE, VIDEO_FORMAT_PYROWAVE},
             // Recognize reserved host capabilities without enabling P1b profiles.
             {SCM_PYROWAVE_444, 0},
@@ -189,7 +193,8 @@ private:
 
     int getAudioRendererCapabilities(int audioConfiguration);
 
-    void getWindowDimensions(int& x, int& y,
+    void getWindowDimensions(int desiredWidth, int desiredHeight, bool onlyPixelPerfect,
+                             int& x, int& y,
                              int& width, int& height);
 
     void toggleFullscreen();
