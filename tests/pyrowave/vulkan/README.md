@@ -118,7 +118,7 @@ ctest --test-dir build/vulkan-policy -C Release --output-on-failure
 ```
 
 Opt into the Windows probe using the exact Vulkan-Headers pin
-`6802bb4733b63ed5efd3adb308a6c885ef180ea1` and the verified v19 SDL archive:
+`6802bb4733b63ed5efd3adb308a6c885ef180ea1` and the verified v27 SDL archive:
 
 ```powershell
 cmake -S tests/pyrowave/vulkan -B build/vulkan-arm64 -A ARM64 -DPYROWAVE_VULKAN_PROBE=ON -DSDL_ARCH=arm64 -DSDL_ROOT=<absolute-libs/windows> -DVULKAN_HEADERS=<absolute-pinned-include>

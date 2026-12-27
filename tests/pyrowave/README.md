@@ -241,11 +241,11 @@ dimensions and scaling. Backend advertisement can omit IYUV even when SDL emulat
 it; successful texture creation/query/upload is reported separately.
 
 `SDL_SetYUVConversionMode(SDL_YUV_CONVERSION_BT709)` is set **before every texture
-creation**. The [pinned compatibility source](https://github.com/libsdl-org/sdl2-compat/blob/e4df8a55f20da762290a78c2bbe8f8d89d01486a/src/sdl2_compat.c)
+creation**. The [pinned compatibility source](https://github.com/libsdl-org/sdl2-compat/blob/70eb2f9ca687eefa25400b2d1cca5c7a835da98f/src/sdl2_compat.c)
 maps this to `SDL_COLORSPACE_BT709_LIMITED` in `GetColorspaceForFormatAndSize` and
 sets the SDL3 texture colorspace property in `SDL_CreateTexture`. This matches
 the explicit conversion used by Asteria's existing SDL renderer. The SDL2 API has
-no independent chroma-siting control. The [pinned SDL3 colorspace definition](https://github.com/libsdl-org/SDL/blob/829a65d769d935c4852f8159e964312c0957260a/include/SDL3/SDL_pixels.h)
+no independent chroma-siting control. The [pinned SDL3 colorspace definition](https://github.com/libsdl-org/SDL/blob/e02f6860c2290c527e01edbcd0647add4863ab33/include/SDL3/SDL_pixels.h)
 defines `SDL_COLORSPACE_BT709_LIMITED` with **LEFT chroma-location metadata**, while
 Vibepollo's source pattern is **CENTER**. This is a concrete metadata mismatch;
 the probe logs it and does not compensate or claim centered alignment is preserved.
