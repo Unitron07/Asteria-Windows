@@ -98,26 +98,26 @@ int main(void) {
     };
     const char* headers = "RTSP/1.0 200 OK\r\nCSeq: 2\r\nContent-Type: application/sdp\r\n\r\n";
 
-    describe(headers, matching, SCM_PYROWAVE, 0);
+    describe(headers, matching, SCM_VIBEPOLLO_PYROWAVE, 0);
     describe("RTSP/1.0\t200\tOK  \t\r\ncSeQ:\t2 \t\r\ncontent-type:application/sdp\r\n\r\n",
-             matching, SCM_PYROWAVE, 0);
-    describe("RTSP/1.0 200\r\nCSeq:2\r\n\r\n", matching, SCM_PYROWAVE, 0);
+             matching, SCM_VIBEPOLLO_PYROWAVE, 0);
+    describe("RTSP/1.0 200\r\nCSeq:2\r\n\r\n", matching, SCM_VIBEPOLLO_PYROWAVE, 0);
     describe("RTSP/1.0 200 OK\nCSeq:2\n\n",
              "v=0\na=rtpmap:99 PYROWAVE/90000\na=x-ss-pyrowave.bitstream:186f0393\n",
-             SCM_PYROWAVE, 0);
+             SCM_VIBEPOLLO_PYROWAVE, 0);
     describe(headers, matching, SCM_MASK_AV1 | SCM_MASK_HEVC | SCM_MASK_H264, ML_ERROR_PYROWAVE_SCM);
-    describe(headers, "a=rtpmap:99 PYROWAVE/90000\r\n", SCM_PYROWAVE, ML_ERROR_PYROWAVE_BITSTREAM);
+    describe(headers, "a=rtpmap:99 PYROWAVE/90000\r\n", SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_BITSTREAM);
     describe(headers, "a=rtpmap:99 PYROWAVE/90000\r\na=x-ss-pyrowave.bitstream:deadbeef\r\n",
-             SCM_PYROWAVE, ML_ERROR_PYROWAVE_MISMATCH);
+             SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_MISMATCH);
     describe(headers, "a=rtpmap:99 PYROWAVE/90000\r\na=x-ss-pyrowave.bitstream:186f0393\r\n"
-             "a=x-ss-pyrowave.bitstream:186f0393\r\n", SCM_PYROWAVE, ML_ERROR_PYROWAVE_BITSTREAM);
+             "a=x-ss-pyrowave.bitstream:186f0393\r\n", SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_BITSTREAM);
     // Header whitespace/case normalization must never normalize the SDP body.
     describe(headers, "a=rtpmap:99 pyrowave/90000\r\na=x-ss-pyrowave.bitstream:186f0393\r\n",
-             SCM_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
+             SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
     describe(headers, "a=rtpmap:99 PYROWAVE/90000 \r\na=x-ss-pyrowave.bitstream:186f0393\r\n",
-             SCM_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
+             SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
     for (i = 0; i < sizeof(standard)/sizeof(standard[0]); ++i)
-        describe(headers, standard[i], SCM_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
+        describe(headers, standard[i], SCM_VIBEPOLLO_PYROWAVE, ML_ERROR_PYROWAVE_RTPMAP);
 
     // Last case-insensitive header wins; duplicate SDP attributes above still fail.
     {

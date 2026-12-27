@@ -64,7 +64,6 @@ CONNECTION_LISTENER_CALLBACKS Session::k_ConnCallbacks = {
     Session::clStageFailed,
     nullptr,
     Session::clConnectionTerminated,
-    Session::clLogMessage,
     Session::clRumble,
     Session::clConnectionStatusUpdate,
     Session::clSetHdrMode,
@@ -165,18 +164,6 @@ void Session::clConnectionTerminated(int errorCode)
     event.type = SDL_QUIT;
     event.quit.timestamp = SDL_GetTicks();
     SDL_PushEvent(&event);
-}
-
-void Session::clLogMessage(const char* format, ...)
-{
-    va_list ap;
-
-    va_start(ap, format);
-    SDL_LogMessageV(SDL_LOG_CATEGORY_APPLICATION,
-                    SDL_LOG_PRIORITY_INFO,
-                    format,
-                    ap);
-    va_end(ap);
 }
 
 void Session::clRumble(unsigned short controllerNumber, unsigned short lowFreqMotor, unsigned short highFreqMotor)
@@ -1058,11 +1045,11 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         else if (m_Preferences->packetSize != 0 && (m_Preferences->packetSize < 1024 || m_Preferences->packetSize > 2048))
             reason = tr("PyroWave P1a transport packet size must be 1024..2048 bytes");
         else if (m_Computer->serverCert.isNull()) reason = tr("Pair the host before using PyroWave");
-        else if (!(m_Computer->serverCodecModeSupport & SCM_PYROWAVE))
-            reason = tr("Host lacks SCM_PYROWAVE for SDR 8-bit 4:2:0");
+        else if (!(m_Computer->serverCodecModeSupport & SCM_VIBEPOLLO_PYROWAVE))
+            reason = tr("Host lacks SCM_VIBEPOLLO_PYROWAVE for SDR 8-bit 4:2:0");
 #endif
-        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,"PyroWave host cached SCM_PYROWAVE=%s (0x%x); pinned HTTPS refresh required before launch",
-                    (m_Computer->serverCodecModeSupport & SCM_PYROWAVE) ? "yes" : "no",m_Computer->serverCodecModeSupport);
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,"PyroWave host cached SCM_VIBEPOLLO_PYROWAVE=%s (0x%x); pinned HTTPS refresh required before launch",
+                    (m_Computer->serverCodecModeSupport & SCM_VIBEPOLLO_PYROWAVE) ? "yes" : "no",m_Computer->serverCodecModeSupport);
         if (!reason.isEmpty()) {
             SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,"PyroWave rejected: %s",qPrintable(reason));
             emit displayLaunchError(tr("PyroWave: %1. Select Auto or a standard codec and reconnect.").arg(reason));
@@ -1789,13 +1776,13 @@ bool Session::startConnectionAsync()
             const auto info = http.getAuthenticatedServerInfo();
             bool valid = false;
             const auto modes = NvHTTP::getXmlString(info,"ServerCodecModeSupport").toUInt(&valid);
-            if (!valid || !(modes & SCM_PYROWAVE)) {
-                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,"PyroWave authenticated host SCM_PYROWAVE absent; no launch sent");
+            if (!valid || !(modes & SCM_VIBEPOLLO_PYROWAVE)) {
+                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,"PyroWave authenticated host SCM_VIBEPOLLO_PYROWAVE absent; no launch sent");
                 emit displayLaunchError(tr("Authenticated host lacks PyroWave SDR 4:2:0 support. Select a standard codec and reconnect."));
                 return false;
             }
             authenticatedCodecModes = static_cast<int>(modes);
-            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,"PyroWave authenticated host SCM_PYROWAVE=yes (0x%x)",modes);
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,"PyroWave authenticated host SCM_VIBEPOLLO_PYROWAVE=yes (0x%x)",modes);
         }
         http.startApp(m_Computer->currentGameId != 0 ? "resume" : "launch",
                       m_Computer->isNvidiaServerSoftware,

@@ -128,24 +128,24 @@ int main(void) {
     StreamConfig.streamingRemotely = STREAM_CFG_LOCAL;
     StreamConfig.audioConfiguration = AUDIO_CONFIGURATION_STEREO;
     StreamConfig.colorSpace = COLORSPACE_REC_709; StreamConfig.colorRange = COLOR_RANGE_LIMITED;
-    handshake(VIDEO_FORMAT_PYROWAVE, SCM_PYROWAVE, pyro, 0, VIDEO_FORMAT_PYROWAVE, "bitStreamFormat:3 \r\n");
+    handshake(VIDEO_FORMAT_PYROWAVE, SCM_VIBEPOLLO_PYROWAVE, pyro, 0, VIDEO_FORMAT_PYROWAVE, "bitStreamFormat:3 \r\n");
     fragmentSize = 1;
-    handshake(standard, SCM_MASK_AV1 | SCM_MASK_HEVC | SCM_MASK_H264 | SCM_PYROWAVE,
+    handshake(standard, SCM_MASK_AV1 | SCM_MASK_HEVC | SCM_MASK_H264 | SCM_VIBEPOLLO_PYROWAVE,
               av1, 0, VIDEO_FORMAT_AV1_MAIN8, "bitStreamFormat:2 \r\n");
     handshake(standard, SCM_MASK_HEVC | SCM_MASK_H264, hevc, 0, VIDEO_FORMAT_H265, "bitStreamFormat:1 \r\n");
     handshake(standard, SCM_MASK_H264, "v=0\r\na=rtpmap:96 H264/90000\r\n",
               0, VIDEO_FORMAT_H264, "bitStreamFormat:0 \r\n");
     // Explicit standard choice cannot be overridden by a PyroWave host offer.
-    handshake(VIDEO_FORMAT_H264, SCM_PYROWAVE | SCM_MASK_H264, pyro,
+    handshake(VIDEO_FORMAT_H264, SCM_VIBEPOLLO_PYROWAVE | SCM_MASK_H264, pyro,
               0, VIDEO_FORMAT_H264, "bitStreamFormat:0 \r\n");
     handshake(VIDEO_FORMAT_PYROWAVE, SCM_MASK_AV1, pyro, ML_ERROR_PYROWAVE_SCM, 0, NULL);
-    handshake(VIDEO_FORMAT_PYROWAVE, SCM_PYROWAVE, av1, ML_ERROR_PYROWAVE_RTPMAP, 0, NULL);
-    handshake(VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_AV1_MAIN8, SCM_PYROWAVE, pyro,
+    handshake(VIDEO_FORMAT_PYROWAVE, SCM_VIBEPOLLO_PYROWAVE, av1, ML_ERROR_PYROWAVE_RTPMAP, 0, NULL);
+    handshake(VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_AV1_MAIN8, SCM_VIBEPOLLO_PYROWAVE, pyro,
               ML_ERROR_PYROWAVE_PROFILE, 0, NULL);
-    handshake(VIDEO_FORMAT_PYROWAVE, SCM_PYROWAVE,
+    handshake(VIDEO_FORMAT_PYROWAVE, SCM_VIBEPOLLO_PYROWAVE,
               "a=rtpmap:99 PYROWAVE/90000\r\na=x-ss-pyrowave.bitstream:deadbeef\r\n",
               ML_ERROR_PYROWAVE_MISMATCH, 0, NULL);
-    handshake(VIDEO_FORMAT_PYROWAVE, SCM_PYROWAVE,
+    handshake(VIDEO_FORMAT_PYROWAVE, SCM_VIBEPOLLO_PYROWAVE,
               "a=rtpmap:99 PYROWAVE/90000\r\na=x-ss-pyrowave.bitstream:186f0393\r\na=x-ss-pyrowave.bitstream:186f0393\r\n",
               ML_ERROR_PYROWAVE_BITSTREAM, 0, NULL);
     // A normal reconnect after failed PyroWave negotiation must still succeed.

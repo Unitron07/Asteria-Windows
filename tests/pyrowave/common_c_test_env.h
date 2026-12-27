@@ -10,6 +10,7 @@ struct sockaddr_storage RemoteAddr;
 int AppVersionQuad[4] = {7, 1, 500, -1};
 STREAM_CONFIGURATION StreamConfig;
 CONNECTION_LISTENER_CALLBACKS ListenerCallbacks;
+LiLogMessage LogMessageCb;
 DECODER_RENDERER_CALLBACKS VideoCallbacks;
 AUDIO_RENDERER_CALLBACKS AudioCallbacks;
 int NegotiatedVideoFormat;

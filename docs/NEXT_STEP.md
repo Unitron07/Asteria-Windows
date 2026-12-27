@@ -20,15 +20,17 @@ published build and the benchmark reference.
 | Upstream sync: optional `UPSTREAM_SYNC_TOKEN`, rejected pushes reported | #74 | Merged |
 | Pacer aggregate surface budget (9), rebased onto upstream's Pacer fixes | #58 | Merged |
 | Native PyroWave retry within one frame period (Phase 2 step 3) | #78 | Draft: CI and owner smoke |
-| Moonlight `3311ef3b` sync and common-c `ff76040`, PyroWave patch kept on Vibepollo's wire values | this sync PR | Draft: CI and owner smoke |
+| Moonlight `3311ef3b` sync and common-c `ff76040`, PyroWave patch kept on Vibepollo's wire values | #88 | Merged |
+| common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | replaces #94 | Draft: CI and owner smoke |
 
 ### Open items and blockers
 
 - **PyroWave/MPEG-2 value overlap.** Upstream common-c uses PyroWave's former values
   for MPEG-2/H.263+. Asteria now keeps its client-local PyroWave value clear of them
   and keeps Vibepollo's wire values, telling the two apart by DESCRIBE; see
-  [COMMON_C_FF76040.md](COMMON_C_FF76040.md). New values are proposed in
-  moonlight-common-c#179; Vibepollo keeps its current values (Nonary/Vibepollo#791 closed).
+  [COMMON_C_FF76040.md](COMMON_C_FF76040.md). New values are reserved upstream by
+  moonlight-common-c#179; Vibepollo still sends the old ones, so Asteria uses separate
+  temporary names. See [COMMON_C_B926036.md](COMMON_C_B926036.md).
 - **Next upstream sync:** Moonlight's Dec 8-9 logger API change and pairing move to
   moonlight-common-c (`cd84021d`, common-c `81cdfa0`) were deliberately left for later.
 - **Prebuilt dependencies:** Asteria builds from the hash-pinned v19 archives in
