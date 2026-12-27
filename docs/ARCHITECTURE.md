@@ -114,7 +114,7 @@ on both named hardware targets: API 0.6.0, both formats, three decoder lifetimes
 malformed rejection/recovery and expected I420 output. The isolated P0.5 probe
 adds raw/codec I420 patterns, SDL2 IYUV upload, explicit BT.709 limited conversion,
 aspect fit, nearest/linear scaling, recreation and reset-event handling. It uses
-the current v19 SDL2 compatibility runtime backed by SDL3, with no Session
+the current v27 SDL2 compatibility runtime backed by SDL3, with no Session
 coupling. **P0.5 is complete**: owner visual inspection passed on RTX 4070 Ti x64
 and native Surface Pro 11 / Snapdragon X Plus / Adreno X1-85 ARM64 for raw,
 compatibility and record modes, all five patterns, resize/scaling,

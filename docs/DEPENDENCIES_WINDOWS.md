@@ -1,17 +1,17 @@
 # Windows dependency inputs
 
-Both current v19 archives were downloaded and their SHA-256 hashes verified against GitHub release metadata for the v6.2.0 sync. The original M0A v15 evidence remains historical in BASELINE.md. Pins live in `scripts/baseline-deps.json`. Setup inventories every extracted file's hash and available Windows version resources in `build/evidence/<architecture>/dependency-files.json`. A successful setup writes a completion marker; the build checks that marker and rehashes the inventory before invoking Qt/MSVC.
+Both current v27 archives were downloaded and their SHA-256 hashes verified against the values pinned in Moonlight's own `setup-deps.ps1` for the `15b25fa0` sync. v27 adds expat, which common-c pairing requires. The original M0A v15 evidence remains historical in BASELINE.md. Pins live in `scripts/baseline-deps.json`. Setup inventories every extracted file's hash and available Windows version resources in `build/evidence/<architecture>/dependency-files.json`. A successful setup writes a completion marker; the build checks that marker and rehashes the inventory before invoking Qt/MSVC.
 
 | Target | Archive | SHA-256 |
 | --- | --- | --- |
-| x64 | Windows-x64.zip | `65ff1bd439222e1e2750054f960dcd6fac46190027da16db7403e345c295f10f` |
-| ARM64 | Windows-ARM64.zip | `ac606be421c8bf14e94128ea2116d3257a425c3d6fa102cd92bbd017f56647e2` |
+| x64 | Windows-x64.zip | `7ddf7857275f602fe342854a5ef458d0bddbca7a6dc409d266475149dff2ef59` |
+| ARM64 | Windows-ARM64.zip | `336ac0bbfd1df94b16bb3f69cac6bdcf0e40439f1c5d8717cef0dc2fab074416` |
 
-[Release assets](https://github.com/moonlight-stream/moonlight-qt-deps/releases/tag/v19) are pinned by content hash. [Build recipes and source submodule revisions](https://github.com/moonlight-stream/moonlight-qt-deps/tree/79621271459ebb945343f58d7acd6ad24d402c38) are fixed at `79621271459ebb945343f58d7acd6ad24d402c38`. Follow each submodule at that revision for its source and license texts, including transitive dependencies selected by the build recipes. The archive is consumed as published; this harness does not rebuild those libraries.
+[Release assets](https://github.com/moonlight-stream/moonlight-qt-deps/releases/tag/v27) are pinned by content hash. [Build recipes and source submodule revisions](https://github.com/moonlight-stream/moonlight-qt-deps/tree/95baa1ffc63a55b658f4a80f0d1fad7bc83ff9f0) are fixed at `95baa1ffc63a55b658f4a80f0d1fad7bc83ff9f0`. Follow each submodule at that revision for its source and license texts, including transitive dependencies selected by the build recipes. The archive is consumed as published; this harness does not rebuild those libraries.
 
 ## Historical v15 ARM64 runtime inventory
 
-Versions below describe the earlier v15 download, not the current v19 package. Current setup records actual v19 per-file versions/hashes; consult the build evidence instead of applying this historical table to v19. Missing version resources are identified by the source pin instead of guessing a release version.
+Versions below describe the earlier v15 download, not the current v27 package. Current setup records actual v27 per-file versions/hashes; consult the build evidence instead of applying this historical table to v27. Missing version resources are identified by the source pin instead of guessing a release version.
 
 | Runtime | Observed version | Source at the pinned dependency revision; license location |
 | --- | --- | --- |

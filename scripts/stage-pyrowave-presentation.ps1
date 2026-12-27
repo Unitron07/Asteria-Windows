@@ -25,7 +25,7 @@ Copy-Item -LiteralPath (Join-Path $sourceRoot 'scripts/baseline-deps.json') -Des
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'docs/DEPENDENCIES_WINDOWS.md') -Destination $notices
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'tests/pyrowave/README.md') -Destination (Join-Path $stage 'README.md')
 @"
-Offline P0.5 $Architecture probe. Native target SDL2 API via pinned sdl2-compat/SDL3 v19 archive.
+Offline P0.5 $Architecture probe. Native target SDL2 API via pinned sdl2-compat/SDL3 v27 archive.
 Run from this directory with the matching Windows architecture and MSVC runtime installed:
 .\pyrowave-offline-proof.exe --present-raw-i420 - .\evidence-raw
 .\pyrowave-offline-proof.exe --present-compatibility .\runtime\bin .\evidence-compat

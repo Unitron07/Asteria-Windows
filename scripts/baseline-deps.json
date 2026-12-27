@@ -1,16 +1,16 @@
 {
   "x64": {
-    "release": "v19",
-    "sourceCommit": "79621271459ebb945343f58d7acd6ad24d402c38",
+    "release": "v27",
+    "sourceCommit": "95baa1ffc63a55b658f4a80f0d1fad7bc83ff9f0",
     "architecture": "x64",
-    "url": "https://github.com/moonlight-stream/moonlight-qt-deps/releases/download/v19/Windows-x64.zip",
-    "sha256": "65ff1bd439222e1e2750054f960dcd6fac46190027da16db7403e345c295f10f"
+    "url": "https://github.com/moonlight-stream/moonlight-qt-deps/releases/download/v27/Windows-x64.zip",
+    "sha256": "7ddf7857275f602fe342854a5ef458d0bddbca7a6dc409d266475149dff2ef59"
   },
   "arm64": {
-    "release": "v19",
-    "sourceCommit": "79621271459ebb945343f58d7acd6ad24d402c38",
+    "release": "v27",
+    "sourceCommit": "95baa1ffc63a55b658f4a80f0d1fad7bc83ff9f0",
     "architecture": "arm64",
-    "url": "https://github.com/moonlight-stream/moonlight-qt-deps/releases/download/v19/Windows-ARM64.zip",
-    "sha256": "ac606be421c8bf14e94128ea2116d3257a425c3d6fa102cd92bbd017f56647e2"
+    "url": "https://github.com/moonlight-stream/moonlight-qt-deps/releases/download/v27/Windows-ARM64.zip",
+    "sha256": "336ac0bbfd1df94b16bb3f69cac6bdcf0e40439f1c5d8717cef0dc2fab074416"
   }
 }

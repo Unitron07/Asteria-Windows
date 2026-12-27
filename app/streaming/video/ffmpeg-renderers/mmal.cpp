@@ -91,7 +91,7 @@ void MmalRenderer::updateDisplayRegion()
 {
     MMAL_STATUS_T status;
     int currentPosX, currentPosY;
-    MMAL_DISPLAYREGION_T dr;
+    MMAL_DISPLAYREGION_T dr = {};
 
     dr.hdr.id = MMAL_PARAMETER_DISPLAYREGION;
     dr.hdr.size = sizeof(MMAL_DISPLAYREGION_T);
@@ -347,16 +347,16 @@ void MmalRenderer::renderFrame(AVFrame* frame)
     // Update the destination display region in case the window moved
     updateDisplayRegion();
 
+    // Prevent the buffer from being freed during av_frame_free()
+    // until rendering is complete. The reference is dropped in
+    // InputPortCallback().
+    mmal_buffer_header_acquire(buffer);
+
     status = mmal_port_send_buffer(m_InputPort, buffer);
     if (status != MMAL_SUCCESS) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "mmal_port_send_buffer() failed: %x (%s)",
                      status, mmal_status_to_string(status));
-    }
-    else {
-        // Prevent the buffer from being freed during av_frame_free()
-        // until rendering is complete. The reference is dropped in
-        // InputPortCallback().
-        mmal_buffer_header_acquire(buffer);
+        mmal_buffer_header_release(buffer);
     }
 }

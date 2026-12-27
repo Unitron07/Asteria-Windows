@@ -24,8 +24,6 @@ extern "C" {
 
 #include <QtGlobal>
 
-#include <math.h>
-
 struct CscParams
 {
     simd_half3x3 matrix;
@@ -37,6 +35,8 @@ struct ParamBuffer
     CscParams cscParams;
     simd_half2 chromaOffset;
     simd_half1 bitnessScaleFactor;
+    simd_float2 lumaTexMax;
+    simd_float2 chromaTexMax;
 };
 
 struct Vertex
@@ -65,6 +65,7 @@ public:
           m_HwContext(nullptr),
           m_MetalLayer(nullptr),
           m_MetalDisplayLink(nullptr),
+          m_DisplayLinkDelegate(nullptr),
           m_LatestUnrenderedFrame(nullptr),
           m_FrameLock(SDL_CreateMutex()),
           m_FrameReady(SDL_CreateCond()),
@@ -81,8 +82,14 @@ public:
           m_MetalView(nullptr),
           m_LastFrameWidth(-1),
           m_LastFrameHeight(-1),
+          m_LastTextureWidth(-1),
+          m_LastTextureHeight(-1),
           m_LastDrawableWidth(-1),
-          m_LastDrawableHeight(-1)
+          m_LastDrawableHeight(-1),
+          m_LastCscLumaTexWidth(-1),
+          m_LastCscLumaTexHeight(-1),
+          m_LastCscChromaTexWidth(-1),
+          m_LastCscChromaTexHeight(-1)
     {
     }
 
@@ -143,14 +150,52 @@ public:
         }
     }}
 
-    bool updateVideoRegionSizeForFrame(AVFrame* frame)
+    bool getFrameTextureDimensions(AVFrame* frame,
+                                   int& lumaWidth, int& lumaHeight,
+                                   int& chromaWidth, int& chromaHeight)
     {
-        int drawableWidth, drawableHeight;
-        SDL_Metal_GetDrawableSize(m_Window, &drawableWidth, &drawableHeight);
+        if (frame->width <= 0 || frame->height <= 0) {
+            return false;
+        }
+
+        if (frame->format == AV_PIX_FMT_VIDEOTOOLBOX) {
+            CVPixelBufferRef pixBuf = (CVPixelBufferRef)frame->data[3];
+            if (!pixBuf || CVPixelBufferGetPlaneCount(pixBuf) < 2) {
+                return false;
+            }
+
+            lumaWidth = (int)CVPixelBufferGetWidthOfPlane(pixBuf, 0);
+            lumaHeight = (int)CVPixelBufferGetHeightOfPlane(pixBuf, 0);
+            chromaWidth = (int)CVPixelBufferGetWidthOfPlane(pixBuf, 1);
+            chromaHeight = (int)CVPixelBufferGetHeightOfPlane(pixBuf, 1);
+        }
+        else {
+            const AVPixFmtDescriptor* formatDesc = av_pix_fmt_desc_get((AVPixelFormat)frame->format);
+            if (!formatDesc) {
+                SDL_assert(formatDesc);
+                return false;
+            }
+
+            lumaWidth = frame->width;
+            lumaHeight = frame->height;
+            chromaWidth = AV_CEIL_RSHIFT(frame->width, formatDesc->log2_chroma_w);
+            chromaHeight = AV_CEIL_RSHIFT(frame->height, formatDesc->log2_chroma_h);
+        }
+
+        return lumaWidth > 0 && lumaHeight > 0 && chromaWidth > 0 && chromaHeight > 0;
+    }
+
+    bool updateVideoRegionSizeForFrame(AVFrame* frame, int drawableWidth, int drawableHeight)
+    {
+        int textureWidth, textureHeight, chromaWidth, chromaHeight;
+        if (!getFrameTextureDimensions(frame, textureWidth, textureHeight, chromaWidth, chromaHeight)) {
+            return false;
+        }
 
         // Check if anything has changed since the last vertex buffer upload
         if (m_VideoVertexBuffer &&
                 frame->width == m_LastFrameWidth && frame->height == m_LastFrameHeight &&
+                textureWidth == m_LastTextureWidth && textureHeight == m_LastTextureHeight &&
                 drawableWidth == m_LastDrawableWidth && drawableHeight == m_LastDrawableHeight) {
             // Nothing to do
             return true;
@@ -170,12 +215,16 @@ public:
         SDL_FRect renderRect;
         StreamUtils::screenSpaceToNormalizedDeviceCoords(&dst, &renderRect, drawableWidth, drawableHeight);
 
+        // Don't sample from the alignment padding area
+        float uMax = qMin(1.0f, (float)frame->width / textureWidth);
+        float vMax = qMin(1.0f, (float)frame->height / textureHeight);
+
         Vertex verts[] =
         {
-            { { renderRect.x, renderRect.y, 0.0f, 1.0f }, { 0.0f, 1.0f } },
-            { { renderRect.x, renderRect.y+renderRect.h, 0.0f, 1.0f }, { 0.0f, 0} },
-            { { renderRect.x+renderRect.w, renderRect.y, 0.0f, 1.0f }, { 1.0f, 1.0f} },
-            { { renderRect.x+renderRect.w, renderRect.y+renderRect.h, 0.0f, 1.0f }, { 1.0f, 0} },
+            { { renderRect.x, renderRect.y, 0.0f, 1.0f }, { 0.0f, vMax } },
+            { { renderRect.x, renderRect.y+renderRect.h, 0.0f, 1.0f }, { 0.0f, 0.0f } },
+            { { renderRect.x+renderRect.w, renderRect.y, 0.0f, 1.0f }, { uMax, vMax } },
+            { { renderRect.x+renderRect.w, renderRect.y+renderRect.h, 0.0f, 1.0f }, { uMax, 0.0f } },
         };
 
         [m_VideoVertexBuffer release];
@@ -189,6 +238,8 @@ public:
 
         m_LastFrameWidth = frame->width;
         m_LastFrameHeight = frame->height;
+        m_LastTextureWidth = textureWidth;
+        m_LastTextureHeight = textureHeight;
         m_LastDrawableWidth = drawableWidth;
         m_LastDrawableHeight = drawableHeight;
 
@@ -221,13 +272,21 @@ public:
 
             // This assumes plane 0 is exclusively the Y component
             SDL_assert(formatDesc->comp[0].step == 1 || formatDesc->comp[0].step == 2);
-            return pow(2, (formatDesc->comp[0].step * 8) - formatDesc->comp[0].depth);
+            int bitShift = (formatDesc->comp[0].step * 8) - formatDesc->comp[0].depth - formatDesc->comp[0].shift;
+            return bitShift > 0 ? (1 << bitShift) : 1;
         }
     }
 
     bool updateColorSpaceForFrame(AVFrame* frame)
     {
-        if (!hasFrameFormatChanged(frame) && !m_HdrMetadataChanged) {
+        int lumaTexWidth, lumaTexHeight, chromaTexWidth, chromaTexHeight;
+        if (!getFrameTextureDimensions(frame, lumaTexWidth, lumaTexHeight, chromaTexWidth, chromaTexHeight)) {
+            return false;
+        }
+
+        if (!hasFrameFormatChanged(frame) && !m_HdrMetadataChanged &&
+                lumaTexWidth == m_LastCscLumaTexWidth && lumaTexHeight == m_LastCscLumaTexHeight &&
+                chromaTexWidth == m_LastCscChromaTexWidth && chromaTexHeight == m_LastCscChromaTexHeight) {
             return true;
         }
 
@@ -287,6 +346,20 @@ public:
 
         paramBuffer.bitnessScaleFactor = getBitnessScaleFactor(frame);
 
+        const AVPixFmtDescriptor* formatDesc = av_pix_fmt_desc_get(getFrameSwPixelFormat(frame));
+        SDL_assert(formatDesc);
+        int chromaFrameWidth = formatDesc ? AV_CEIL_RSHIFT(frame->width, formatDesc->log2_chroma_w) : frame->width;
+        int chromaFrameHeight = formatDesc ? AV_CEIL_RSHIFT(frame->height, formatDesc->log2_chroma_h) : frame->height;
+
+        // Clamp texture coordinates to the last valid texel center when padded
+        // so linear filtering and chroma cositing offsets don't sample alignment padding
+        paramBuffer.lumaTexMax = simd_make_float2(
+            frame->width < lumaTexWidth ? ((float)frame->width - 0.5f) / lumaTexWidth : 1.0f,
+            frame->height < lumaTexHeight ? ((float)frame->height - 0.5f) / lumaTexHeight : 1.0f);
+        paramBuffer.chromaTexMax = simd_make_float2(
+            chromaFrameWidth < chromaTexWidth ? ((float)chromaFrameWidth - 0.5f) / chromaTexWidth : 1.0f,
+            chromaFrameHeight < chromaTexHeight ? ((float)chromaFrameHeight - 0.5f) / chromaTexHeight : 1.0f);
+
         // The CAMetalLayer retains the CGColorSpace
         CGColorSpaceRelease(newColorSpace);
 
@@ -334,6 +407,10 @@ public:
             return false;
         }
 
+        m_LastCscLumaTexWidth = lumaTexWidth;
+        m_LastCscLumaTexHeight = lumaTexHeight;
+        m_LastCscChromaTexWidth = chromaTexWidth;
+        m_LastCscChromaTexHeight = chromaTexHeight;
         m_HdrMetadataChanged = false;
         return true;
     }
@@ -352,32 +429,32 @@ public:
         NSUInteger planeWidth = planeIndex ? AV_CEIL_RSHIFT(frame->width, formatDesc->log2_chroma_w) : frame->width;
         NSUInteger planeHeight = planeIndex ? AV_CEIL_RSHIFT(frame->height, formatDesc->log2_chroma_h) : frame->height;
 
-        // Recreate the texture if the plane size changes
+        bool isBiplanarChroma = planeIndex == 1 && av_pix_fmt_count_planes((AVPixelFormat)frame->format) == 2;
+        MTLPixelFormat metalFormat;
+        if (formatDesc->comp[planeIndex].step == (isBiplanarChroma ? 2 : 1)) {
+            metalFormat = isBiplanarChroma ? MTLPixelFormatRG8Unorm : MTLPixelFormatR8Unorm;
+        }
+        else if (formatDesc->comp[planeIndex].step == (isBiplanarChroma ? 4 : 2)) {
+            metalFormat = isBiplanarChroma ? MTLPixelFormatRG16Unorm : MTLPixelFormatR16Unorm;
+        }
+        else {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                         "Unhandled plane step: %d (plane: %d)",
+                         formatDesc->comp[planeIndex].step,
+                         planeIndex);
+            SDL_assert(false);
+            return nil;
+        }
+
+        // Recreate the texture if the plane size or format changes
         if (m_SwMappingTextures[planeIndex] && (m_SwMappingTextures[planeIndex].width != planeWidth ||
-                                                m_SwMappingTextures[planeIndex].height != planeHeight)) {
+                                                m_SwMappingTextures[planeIndex].height != planeHeight ||
+                                                m_SwMappingTextures[planeIndex].pixelFormat != metalFormat)) {
             [m_SwMappingTextures[planeIndex] release];
             m_SwMappingTextures[planeIndex] = nil;
         }
 
         if (!m_SwMappingTextures[planeIndex]) {
-            MTLPixelFormat metalFormat;
-
-            switch (formatDesc->comp[planeIndex].step) {
-            case 1:
-                metalFormat = MTLPixelFormatR8Unorm;
-                break;
-            case 2:
-                metalFormat = MTLPixelFormatR16Unorm;
-                break;
-            default:
-                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                             "Unhandled plane step: %d (plane: %d)",
-                             formatDesc->comp[planeIndex].step,
-                             planeIndex);
-                SDL_assert(false);
-                return nil;
-            }
-
             auto texDesc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:metalFormat
                                                                               width:planeWidth
                                                                              height:planeHeight
@@ -481,12 +558,21 @@ public:
     virtual void renderFrameIntoDrawable(AVFrame* frame, id<CAMetalDrawable> drawable)
     { @autoreleasepool {
         std::array<CVMetalTextureRef, MAX_VIDEO_PLANES> cvMetalTextures;
+        std::array<id<MTLTexture>, MAX_VIDEO_PLANES> swTextures = {};
         size_t planes = getFramePlaneCount(frame);
         SDL_assert(planes <= MAX_VIDEO_PLANES);
 
         if (frame->format == AV_PIX_FMT_VIDEOTOOLBOX) {
             if (!createTexturesFromFrame(frame, cvMetalTextures)) {
                 return;
+            }
+        }
+        else {
+            for (size_t i = 0; i < planes; i++) {
+                swTextures[i] = mapPlaneForSoftwareFrame(frame, i);
+                if (!swTextures[i]) {
+                    return;
+                }
             }
         }
 
@@ -514,7 +600,7 @@ public:
         }
         else {
             for (size_t i = 0; i < planes; i++) {
-                [renderEncoder setFragmentTexture:mapPlaneForSoftwareFrame(frame, i) atIndex:i];
+                [renderEncoder setFragmentTexture:swTextures[i] atIndex:i];
             }
         }
         [renderEncoder setFragmentBuffer:m_CscParamsBuffer offset:0 atIndex:0];
@@ -579,6 +665,12 @@ public:
     // Caller frees frame after we return
     virtual void renderFrame(AVFrame* frame) override
     { @autoreleasepool {
+        int drawableWidth, drawableHeight;
+        SDL_Metal_GetDrawableSize(m_Window, &drawableWidth, &drawableHeight);
+        if (drawableWidth <= 0 || drawableHeight <= 0) {
+            return;
+        }
+
         // Handle changes to the frame's colorspace from last time we rendered
         if (!updateColorSpaceForFrame(frame)) {
             // Trigger the main thread to recreate the decoder
@@ -589,7 +681,7 @@ public:
         }
 
         // Handle changes to the video size or drawable size
-        if (!updateVideoRegionSizeForFrame(frame)) {
+        if (!updateVideoRegionSizeForFrame(frame, drawableWidth, drawableHeight)) {
             // Trigger the main thread to recreate the decoder
             SDL_Event event;
             event.type = SDL_RENDER_DEVICE_RESET;
@@ -678,21 +770,23 @@ public:
                     "Selected Metal device: %s",
                     device.name.UTF8String);
 
-        if (m_HwAccel && !checkDecoderCapabilities(device, params)) {
-            return false;
-        }
+        if (m_HwAccel) {
+            if (!checkDecoderCapabilities(device, params)) {
+                return false;
+            }
 
-        err = av_hwdevice_ctx_create(&m_HwContext,
-                                     AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
-                                     nullptr,
-                                     nullptr,
-                                     0);
-        if (err < 0) {
-            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                        "av_hwdevice_ctx_create() failed for VT decoder: %d",
-                        err);
-            m_InitFailureReason = InitFailureReason::NoSoftwareSupport;
-            return false;
+            err = av_hwdevice_ctx_create(&m_HwContext,
+                                         AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+                                         nullptr,
+                                         nullptr,
+                                         0);
+            if (err < 0) {
+                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                            "av_hwdevice_ctx_create() failed for VT decoder: %d",
+                            err);
+                m_InitFailureReason = InitFailureReason::NoSoftwareSupport;
+                return false;
+            }
         }
 
         // Create the Metal texture cache for our CVPixelBuffers
@@ -825,10 +919,11 @@ public:
                 return;
             }
 
+            m_DisplayLinkDelegate = [[DisplayLinkDelegate alloc] initWithRenderer:this];
             m_MetalDisplayLink = [[CAMetalDisplayLink alloc] initWithMetalLayer:m_MetalLayer];
             m_MetalDisplayLink.preferredFrameLatency = 1.0f;
             m_MetalDisplayLink.preferredFrameRateRange = m_FrameRateRange;
-            m_MetalDisplayLink.delegate = [[DisplayLinkDelegate alloc] initWithRenderer:this];
+            m_MetalDisplayLink.delegate = m_DisplayLinkDelegate;
             [m_MetalDisplayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
         }
     }
@@ -841,7 +936,12 @@ public:
             }
 
             [m_MetalDisplayLink invalidate];
+            m_MetalDisplayLink.delegate = nullptr;
+            [m_MetalDisplayLink release];
             m_MetalDisplayLink = nullptr;
+
+            [m_DisplayLinkDelegate release];
+            m_DisplayLinkDelegate = nullptr;
         }
     }
 
@@ -899,6 +999,8 @@ public:
 
                 int planes = av_pix_fmt_count_planes(pixelFormat);
                 return (planes == 2 || planes == 3) &&
+                       !(formatDesc->flags & (AV_PIX_FMT_FLAG_BE | AV_PIX_FMT_FLAG_RGB)) &&
+                       (planes != 2 || formatDesc->comp[1].offset < formatDesc->comp[2].offset) &&
                        formatDesc->comp[0].depth == expectedPixelDepth &&
                        formatDesc->log2_chroma_w == expectedLog2ChromaW &&
                        formatDesc->log2_chroma_h == expectedLog2ChromaH;
@@ -953,6 +1055,7 @@ private:
     AVBufferRef* m_HwContext;
     CAMetalLayer* m_MetalLayer;
     CAMetalDisplayLink* m_MetalDisplayLink API_AVAILABLE(macos(14.0));
+    DisplayLinkDelegate* m_DisplayLinkDelegate;
     CAFrameRateRange m_FrameRateRange;
     AVFrame* m_LatestUnrenderedFrame;
     SDL_mutex* m_FrameLock;
@@ -970,8 +1073,14 @@ private:
     SDL_MetalView m_MetalView;
     int m_LastFrameWidth;
     int m_LastFrameHeight;
+    int m_LastTextureWidth;
+    int m_LastTextureHeight;
     int m_LastDrawableWidth;
     int m_LastDrawableHeight;
+    int m_LastCscLumaTexWidth;
+    int m_LastCscLumaTexHeight;
+    int m_LastCscChromaTexWidth;
+    int m_LastCscChromaTexHeight;
 };
 
 @implementation DisplayLinkDelegate {
@@ -979,7 +1088,10 @@ private:
 }
 
 - (id)initWithRenderer:(VTMetalRenderer *)renderer {
-    _renderer = renderer;
+    self = [super init];
+    if (self) {
+        _renderer = renderer;
+    }
     return self;
 }
 

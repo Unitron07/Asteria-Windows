@@ -90,7 +90,9 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
 
         if (!SDL_GetRelativeMouseMode()) {
             m_MouseCursorCapturedVisibilityState = !m_MouseCursorCapturedVisibilityState;
-            SDL_ShowCursor(m_MouseCursorCapturedVisibilityState);
+            if (isCaptureActive() && (!m_AbsoluteMouseMode || m_MouseWasInVideoRegion)) {
+                SDL_ShowCursor(m_MouseCursorCapturedVisibilityState);
+            }
         }
         else {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
@@ -117,16 +119,18 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         if (SDL_HasClipboardText() && (text = SDL_GetClipboardText()) != nullptr) {
             // Sending both CR and LF will lead to two newlines in the destination for
             // each newline in the source, so we fix up any CRLFs into just a single LF.
-            for (char* c = text; *c != 0; c++) {
-                if (*c == '\r' && *(c + 1) == '\n') {
-                    // We're using strlen() rather than strlen() - 1 since we need to add 1
-                    // to copy the null terminator which is not included in strlen()'s count.
-                    memmove(c, c + 1, strlen(c));
+            char* read = text;
+            char* write = text;
+            while (*read != '\0') {
+                if (*read == '\r' && *(read + 1) == '\n') {
+                    read++;
                 }
+                *write++ = *read++;
             }
+            *write = '\0';
 
             // Send this text to the PC
-            LiSendUtf8TextEvent(text, (unsigned int)strlen(text));
+            LiSendUtf8TextEvent(text, (unsigned int)(write - text));
 
             // SDL_GetClipboardText() allocates, so we must free
             SDL_free((void*)text);
@@ -402,18 +406,22 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
                 modifiers |= MODIFIER_EXTENDED;
                 break;
             case SDL_SCANCODE_LGUI:
-                if (!isSystemKeyCaptureActive()) {
-                    return;
-                }
                 keyCode = 0x5B;
                 modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_RGUI:
-                if (!isSystemKeyCaptureActive()) {
+                if (!isSystemKeyCaptureActive() &&
+                        (event->state == SDL_PRESSED ||
+                         !m_KeysDown.contains(MAKE_KEYPRESS_STATE(keyCode | 0x8000, modifiers, 0)))) {
                     return;
                 }
+                break;
+            case SDL_SCANCODE_RGUI:
                 keyCode = 0x5C;
                 modifiers |= MODIFIER_EXTENDED;
+                if (!isSystemKeyCaptureActive() &&
+                        (event->state == SDL_PRESSED ||
+                         !m_KeysDown.contains(MAKE_KEYPRESS_STATE(keyCode | 0x8000, modifiers, 0)))) {
+                    return;
+                }
                 break;
             case SDL_SCANCODE_APPLICATION:
                 keyCode = 0x5D;

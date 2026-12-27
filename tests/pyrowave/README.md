@@ -233,8 +233,8 @@ coordinates differ from output pixels. Native nearest inspection needs a
   by comparing raw. Dense checks are localized to keep the fixture within the
   unchanged frame/packet caps. Gradient uses Y 16..235 with neutral chroma.
 
-The current verified v19 archive supplies **SDL2 API 2.32.74 through sdl2-compat**,
-backed by **SDL3 3.4.18** (current versions are recorded per build). No new major
+The current verified v27 archive supplies **SDL2 API 2.32.77 through sdl2-compat**,
+backed by **SDL3 3.5.2** (current versions are recorded per build). No new major
 dependency is introduced. Probe reports compiled/runtime SDL2 version and revision,
 renderer name/flags, advertised IYUV support and actual texture, source/window/output
 dimensions and scaling. Backend advertisement can omit IYUV even when SDL emulates
