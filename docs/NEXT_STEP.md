@@ -1,11 +1,14 @@
-# Next step: native PyroWave retry scheduling, then a v0.4.0 preview
+# Next step — qualify v0.4.0
 
-**Active phase: controlled performance qualification and v1.0 polish** (updated
-2026-11-26). Phase 1A instrumentation merged in #45; Phase 1B benchmarking stays
-paused at the owner's request. Phase 2 implementation is active: the native
-PyroWave demand gate (#50) and the cross-codec audit (#51) are merged. The next
-planned change is native retry scheduling ([Phase 2 step 3](PERFORMANCE_PHASE2.md#implementation-order)):
-the fixed 16 ms retry timer exceeds a 120 FPS frame period (8.33 ms).
+Updated 2026-12-27. **Verify the combined Windows builds first.** PRs #95,
+#96 and #78 have merged. Check the x64 and native ARM64 runs for the same
+commit on `main` before testing its portable packages. Record the commit,
+workflow links and hardware results in [VALIDATION.md](VALIDATION.md).
+
+Phase 1A capture (#45), the demand gate (#50), cross-codec audit (#51) and
+[Phase 2 retry scheduling](PERFORMANCE_PHASE2.md#implementation-order) (#78)
+are in place. The focused Surface comparison below is separate from the
+paused broader Phase 1B campaign.
 
 ## Current state since v0.3.0
 
@@ -19,10 +22,10 @@ published build and the benchmark reference.
 | Moonlight upstream `dc99771b` merged; baseline recorded | #73 | Merged |
 | Upstream sync: optional `UPSTREAM_SYNC_TOKEN`, rejected pushes reported | #74 | Merged |
 | Pacer aggregate surface budget (9), rebased onto upstream's Pacer fixes | #58 | Merged |
-| Native PyroWave retry within one frame period (Phase 2 step 3) | #78 | Draft: CI and owner smoke |
+| Native PyroWave retry within one frame period (Phase 2 step 3) | #78 | Merged |
 | Moonlight `3311ef3b` sync and common-c `ff76040`, PyroWave patch kept on Vibepollo's wire values | #88 | Merged |
-| common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | #95 | Draft: CI and owner smoke |
-| Moonlight `15b25fa0` sync: pairing and server identity moved to common-c, v27 dependencies | this sync PR (#90) | Draft: CI and owner smoke |
+| common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | #95 | Merged |
+| Moonlight `15b25fa0` sync: pairing and server identity moved to common-c, v27 dependencies | #96 (issue #90) | Merged |
 
 ### Open items and blockers
 
@@ -35,20 +38,49 @@ published build and the benchmark reference.
 - **Prebuilt dependencies:** Asteria builds from the hash-pinned v27 archives in
   `scripts/baseline-deps.json`, matching upstream's setup scripts. v27 adds expat, which
   common-c pairing needs.
-- **#64:** the automatic-bitrate part is fixed in #72. A same-bitrate AV1
-  comparison (Asteria vs upstream at 120 Mbps) is still to be requested.
-
+- **#64:** the automatic-bitrate part is fixed in #72. A 120 Mbps AV1 comparison
+  with upstream is a separate diagnostic follow-up.
 ### Planned order
 
-1. Native PyroWave retry scheduling, with bounded retry/coalescing tests (#78).
-2. One matched Surface measurement using the Phase 1A capture: native PyroWave and
-   AV1 at the same resolution, FPS and bitrate, before and after step 1.
-3. v0.4.0 unsigned portable preview with the same exact-source x64/ARM64
-   qualification used for v0.3.0.
-4. v1.0 UI/QoL and regression polish, and a separate PyroWave graduation decision.
+#### v0.4.0 — Stabilize and measure
 
-P1b transport hardening, v2 MultiSeat and v3 VR follow; see the
-[roadmap](PORTING_PLAN.md#host-dependent-roadmap-boundaries).
+- [ ] Verify CI and clean portable launches on x64 and native ARM64. Check v27
+      dependencies and confirm the packages come from the same source commit.
+- [ ] Reuse an existing pairing and pair a new host. Check app discovery, launch,
+      audio, input, automatic and typed bitrates, clean disconnect, host loss
+      and reconnect. Exercise H.264, HEVC, AV1 and PyroWave against Vibepollo
+      where supported.
+- [ ] On Surface Pro 11 at 1440p120, compare builds with and without #78 while
+      keeping other changes fixed. Use Phase 1A capture and run AV1 as a control
+      at the same resolution, FPS, bitrate and workload. Record the active backend,
+      frame drops, frame times and CPU usage. Exercise the overlay, resize and
+      minimize/restore. Check for stalls and excess CPU use while minimized.
+- [ ] Resolve regressions, repeat affected checks and publish the unsigned x64
+      and ARM64 portable preview with release notes and validation evidence.
+
+#### v0.5.0 — Amaterasu compatibility
+
+- [ ] Record host versions and test pairing, discovery, launch, standard codecs,
+      HDR where supported, audio, input, disconnect and reconnect.
+- [ ] Check the advertised PyroWave values and negotiated bitstream format against
+      [common-c guidance](COMMON_C_B926036.md). Verify live decoding and behavior
+      with unsupported offers. Repeat the compatibility checks on Vibepollo.
+- [ ] Publish the tested compatibility matrix and limitations. Document MultiSeat
+      requirements for v2 without adding session management to this release.
+
+#### v1.0.0 — Polish and stabilize
+
+- [ ] Keep Moonlight PC and the existing Qt/QML interface. Polish session controls,
+      error messages and diagnostics, and fix measured performance regressions.
+- [ ] Verify settings and pairing upgrades, long sessions, repeated connections,
+      recovery and portable packages on real x64 and ARM64 hardware.
+- [ ] Finalize documentation, known limitations and release artifacts. Decide
+      PyroWave status separately. It can remain Experimental at v1.0.
+
+After v1.0, evaluate Tsuki against the stable build before committing to migration
+and the full UI redesign. Advanced profiles, SDK work and Amaterasu MultiSeat
+belong to v2. Remote PCVR follows in v3. See the [release plan](PORTING_PLAN.md#release-plan).
+
 
 ## Latest release: v0.3.0
 
@@ -57,9 +89,8 @@ from `2f29a8963078dadbe4e5031791a6390098e4635d`, with exact-source x64/native AR
 verified public downloads and final ARM64 owner-confirmed functional smoke.
 See the [release record](VALIDATION.md#asteria-v030-release-record) and
 [release notes](RELEASE_NOTES_v0.3.0.md). Stage 5 is complete; PyroWave remains
-Experimental. Controlled performance qualification and v1.0 polish are the next
-development phase described below. This documentation update starts no tuning,
-v1.0 implementation, MultiSeat or VR work.
+Experimental. See the checklist above for subsequent work.
+
 
 [Stage 3 offline shared-device proof](../tests/pyrowave/vulkan/STAGE3.md) now
 distinguishes exact identity from approved numerical equivalence: every decoded
@@ -143,7 +174,7 @@ exercise legacy GPU/CPU-I420 fallback or prove physical device-loss recovery.
 
 The concrete order is under "Planned order" above. These rules still apply:
 
-- Repeat matched native-versus-old-fallback benchmarks on Surface Pro 11 with
+- When broader Phase 1B work resumes, compare native and fallback on Surface with
   the same resolution, frame rate, bitrate and workload; record which fallback
   actually runs and preserve standard codecs/Moonlight as regression baselines.
 - Separate CPU decode API/async submission time from native GPU iDWT/Dequant
@@ -157,9 +188,8 @@ The concrete order is under "Planned order" above. These rules still apply:
   tag or release is authorized by Stage 5 completion.
 
 P1b live records/FEC/partial recovery and bandwidth probing remain later work.
-v2 MultiSeat and v3 VR are future milestones, outside this task. Both need a
-separate Asteria-oriented Vibepollo fork/host extension; VR does not require
-PyroWave. See [the roadmap](PORTING_PLAN.md#host-dependent-roadmap-boundaries).
+v2 MultiSeat and v3 VR are future milestones, outside this task. Both need host
+support. Evaluate Amaterasu and its plugins first. VR does not require PyroWave. See [the roadmap](PORTING_PLAN.md#host-dependent-roadmap-boundaries).
 Old M2–M4 Apollo convenience work is deprioritized; its notes are retained as
 possible supporting integrations rather than standalone active milestones.
 

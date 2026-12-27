@@ -1,6 +1,13 @@
 # Porting plan
 
-## Current state: v0.2.0 released
+## Current release — v0.3.0
+
+[Native Vulkan v0.3.0](RELEASE_NOTES_v0.3.0.md) shipped for x64 and native ARM64.
+The Surface Pro 11 live test covers native Vulkan functionality. Performance and
+broader hardware coverage remain open. See the [validation record](VALIDATION.md#asteria-v030-release-record)
+and [current checklist](NEXT_STEP.md#planned-order).
+
+## Historical baseline — v0.2.0
 
 Live PyroWave SDR 8-bit 4:2:0 has been validated against Vibepollo on native
 Surface Pro 11 / Snapdragon X Plus / Qualcomm Adreno X1-85 ARM64. It remains
@@ -21,7 +28,7 @@ Broader hardware, GPU interop and performance qualification remain open.
 
 Moonlight PC v6.2.0 is the upstream baseline; weekly upstream/master proposals
 preserve history and require human review. See [UPSTREAM_SYNC.md](UPSTREAM_SYNC.md).
-The current release is [Asteria v0.2.0](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.2.0), an unsigned Windows
+[Asteria v0.2.0](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.2.0) was an unsigned Windows
 x64/native ARM64 portable release. Its binaries and corresponding source are
 from `42f756e465288157608fe894e3a3dfe800b05344`; subsequent release-status
 updates are documentation-only. v0.1.0 evidence below remains historical.
@@ -46,28 +53,36 @@ and M1B Experimental PyroWave includes owner-validated live ARM64 SDR 4:2:0.
 Broader hardware/performance qualification remains open. Standard codecs and
 Moonlight behavior remain the baseline; do not add complexity merely to optimize.
 
-The active sequence is:
+### Release plan
 
-1. **Historical/current foundation — M0, M0A, M1, M1A, M1B:** baseline import,
-   native ARM64, identity/desktop foundation, measured Windows performance work
-   and Experimental PyroWave.
-2. **Native Vulkan PyroWave presentation:** the next major technical milestone,
-   explicitly post-v0.2.0; GPU-resident presentation is not implemented.
-3. **Isolated sessions / MultiSeat:** the next major feature phase after performance,
-   with paired client and host work.
-4. **Asteria VR:** paired client/host remote PCVR after isolated sessions.
+Keep Moonlight PC as upstream through v1.0. The release sequence below takes
+precedence over the historical milestone numbers and engineering checklists.
 
-Descriptive phase names define this order. M2–M4 remain historical, inactive labels
-under “Deprioritized / Possible Future Integrations”; M6 (VR) and M7 (isolated
-sessions) are retained only as historical identifiers, not execution order.
-M5 is a recurring release-qualification gate, not a prerequisite feature sequence.
-Profiles and desktop shortcuts remain foundation follow-ups, not the next major
-phase. Neither clipboard nor the old M2–M4 sequence gates isolated sessions or VR.
-v0.2.0 is released; the future phases above are not included in that release.
+1. **v0.4.0 — Stabilize the merged changes.** Verify the Moonlight sync, v27
+   dependencies, pairing, bitrate controls and native retry scheduling. Compare
+   PyroWave with AV1 on Surface and qualify both portable packages.
+2. **v0.5.0 — Amaterasu compatibility.** Test pairing, app launch, standard codecs,
+   PyroWave negotiation, HDR where supported, audio, input and reconnect. Retest
+   Vibepollo and document supported host versions. Identify MultiSeat requirements
+   here and leave implementation for v2.
+3. **v1.0.0 — Stable Windows release.** Polish the current Qt/QML interface and
+   everyday session controls, improve errors and diagnostics, and fix measured
+   performance problems. Qualify x64 and native ARM64 on hardware, verify upgrades
+   and packaging, and publish support limits. PyroWave can remain Experimental.
 
-Primary targets: **Windows 11 x64 and native ARM64**, both included in v0.1.0. Native ARM64 means the client and its process-loaded runtime DLLs run as ARM64, without x64 emulation; cross-compiling on an x64 build host is acceptable. Windows 10 x64 remains a separate compatibility target pending runtime documentation and real-machine tests. Record exact minimum OS builds before publishing qualified binaries. M0A completion is specific to the recorded device and workload, not a broad ARM64 support matrix.
+### After v1.0
 
-The first public preview covers inherited Moonlight streaming and the implemented Asteria identity, delivered as x64 and native ARM64 portable ZIPs after release-specific validation. Desktop profiles and session actions remain foundation follow-ups; performance changes require measurements. Apollo clipboard, virtual-display convenience requests and host commands are deprioritized possible future integrations. Touch overlays, file transfer, simultaneous multiple streams, and a host companion service are outside the first release.
+- **v2.0 — Client architecture and MultiSeat.** Compare Tsuki against v1.0 on
+  x64 and ARM64 for codec support, Vulkan performance, input, packaging and SDK
+  compatibility. Migrate if it meets those needs. Make the upstream decision
+  before the full UI redesign and advanced global, host and app profiles.
+  Evaluate the plugin SDK and integrate Amaterasu isolated sessions.
+- **v3.0 — Asteria VR.** Develop PCVR streaming, headset and controller tracking,
+  stereo transport and rendering. Evaluate an Amaterasu host plugin for VR.
+
+The older Apollo M2–M4 integrations remain optional. See [NEXT_STEP.md](NEXT_STEP.md)
+for the release checks and [host responsibilities](#host-dependent-roadmap-boundaries)
+for MultiSeat and VR.
 
 ## M0 — Establish the Moonlight fork and reproducible baseline
 
@@ -103,6 +118,9 @@ Additional codec, input/audio, lifecycle, clean-machine, decoder, and exact host
 **Deliverable:** native ARM64 baseline PR and portable development build, per-architecture evidence, and hardware test report. See the implementation handoff in [NEXT_STEP.md](NEXT_STEP.md).
 
 ## M1 — Project identity and desktop workflow foundation
+
+Advanced profiles and configurable shortcuts are follow-ups after v1.0. The full
+M1 exit criteria below apply when those features ship.
 
 - [x] Implement Asteria app/package identity and artwork while preserving upstream attribution and licenses (PR #9).
 - [x] Isolate settings, pairing identity, logs, and installer identifiers.
@@ -204,13 +222,13 @@ probing remain future work.
 
 **Exit gate:** all required checks for the advertised release scope pass, unsupported hardware/OS combinations are listed honestly, artifacts can be reproduced from the published inputs, and no unresolved regression defeats an included feature.
 
-## Native Vulkan PyroWave presentation — next performance phase
+## Native Vulkan PyroWave presentation — shipped in v0.3.0
 
 **Status:** Stage 2–5 native Vulkan implementation is complete; Stage 5 live
 functional qualification is OWNER-CONFIRMED on Surface Pro 11 / Snapdragon X Plus /
 Adreno X1-85. The first exact-head live run is log-verified; additional functional
 tests are owner-confirmed. See [the record](../tests/pyrowave/vulkan/STAGE5.md#stage-5-owner-qualification-record).
-v0.3.0 prepares this work for release, with exact-package smoke/publication gates.
+See the [v0.3.0 release record](VALIDATION.md#asteria-v030-release-record).
 
 The native path prefers same-device GPU decode and presentation on supported
 hardware, retaining initialization-time legacy GPU interop and compute/CPU-I420
@@ -232,21 +250,21 @@ PyroWave Vulkan decode
 - [ ] Compare decode/present time, latency, drops and GPU use against current
       fallback and standard codecs on named x64/ARM64 hardware under matched conditions.
 
-**Next:** controlled matched native-versus-old-fallback benchmarks and v1.0
-UI/QoL/regression polish, as [planned](NEXT_STEP.md#planned-order).
+**Next:** measure the retry change and compare native PyroWave with AV1 under
+matched conditions as [planned](NEXT_STEP.md#planned-order).
 Separate CPU submission, GPU iDWT/Dequant and final scanout latency. The initial
 Surface sample is not a calibrated latency result or matched speedup. Validation
 remains SKIP; broader hardware, long-run performance and physical device-loss
 qualification remain separate. PyroWave stays Experimental until a separate
 graduation decision. No universal speedup is promised.
 
-## Isolated sessions / MultiSeat — next feature phase (historical M7)
+## Isolated sessions / MultiSeat — v2.0 (historical M7)
 
-**Status:** planned after the performance phase; not implemented. One physical
-host remains usable locally while a remote user receives an isolated desktop/session.
-This is primarily host-side work in a separate Asteria-oriented Vibepollo fork/host
-extension. See [responsibilities](#host-dependent-roadmap-boundaries) for candidate
-backends and client/host ownership.
+The host must remain usable locally while a remote user receives an isolated
+desktop. Test Amaterasu first, including whether the host supports concurrent
+local and remote sessions. Verify keyboard, mouse and audio isolation even when
+gamepad isolation works. See [responsibilities](#host-dependent-roadmap-boundaries).
+
 
 - [ ] Evaluate separate Windows sessions/multiseat and VM-backed sessions with
       virtual display/audio and isolated keyboard/mouse/gamepad routing.
@@ -292,18 +310,17 @@ spikes establish effort. M1A starts with existing Moonlight statistics; new
 instrumentation or pacing changes require a measured reason. P0-R and P0.5 are
 complete on the named targets; live P1a is owner-validated on ARM64, with broader
 qualification open. Stage 5 native device/lifecycle integration is owner-confirmed;
-controlled performance qualification and v1.0 polish come before evaluating
-isolated-session backends and their host contract.
+v0.4.0 performance qualification, v0.5.0 host compatibility and v1.0 polish
+precede the v2 client architecture decision and MultiSeat implementation.
 VR runtime/headset qualification follows isolated-session work. Profiles, P1b
 transport hardening and the old Apollo integrations do not define the active order.
 
 ## Host-dependent roadmap boundaries
 
-Asteria-Windows is the client repository. Isolated sessions and remote PCVR require
-substantial host-side work in a separately maintained Asteria-oriented Vibepollo
-fork/host extension, outside this repository. Neither feature is implemented here.
-Native Vulkan presentation is complete. The active order is controlled performance
-qualification/v1.0 polish, future v2 isolated sessions/MultiSeat, then v3 VR.
+Asteria-Windows is the client repository. Start with Amaterasu's existing host
+features and evaluate plugins for missing capabilities. Consider a separate host
+fork only if a documented requirement cannot be met otherwise. MultiSeat and
+remote PCVR remain future work.
 
 ### Isolated sessions / MultiSeat (historical M7)
 
@@ -312,7 +329,7 @@ receives an isolated desktop/session. Candidate backends include separate Window
 sessions/multiseat or a VM, virtual displays, virtual audio, and isolated keyboard,
 mouse and gamepad routing. Most implementation belongs on the host.
 
-| Asteria client | Vibepollo fork / host extension |
+| Asteria client | Host or host extension |
 | --- | --- |
 | Session-mode selection, UI/control requests and session state/status | Session/VM creation and cleanup/resource management |
 | Stream reception and isolated input transport | Virtual display/audio lifecycle and isolated input routing |

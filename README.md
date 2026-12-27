@@ -39,39 +39,24 @@ Normal packages include PyroWave (Experimental), still explicit-only; Automatic 
 
 ## Roadmap
 
-1. **Foundation / ARM64 / identity (M0–M1A):** baseline import, native x64/ARM64
-   and Asteria identity are established; desktop follow-ups and measured Windows
-   performance work remain. Use Moonlight's existing statistics first, and change
-   behavior only for a measured problem or benefit.
-2. **Experimental PyroWave (M1B):** offline decode/presentation is qualified on the
-   named x64/ARM64 targets; live Vibepollo SDR 4:2:0 is owner-validated on the named
-   ARM64 device. Broader GPU interop/performance qualification remains open.
-   Standard codecs and Moonlight behavior remain the baseline.
-3. **Native Vulkan PyroWave presentation:** Stage 2–5 implementation is complete;
-   Stage 5 live functional qualification is owner-confirmed on Surface X1-85.
-   GPU-resident presentation avoids CPU video readback/re-upload and external
-   handles in the native path. Safe fallbacks remain. Controlled performance
-   qualification and v1.0 polish are next; PyroWave stays Experimental.
-4. **Isolated sessions / MultiSeat:** the next major feature area after performance;
-   one host remains usable locally while a remote user gets an isolated session.
-   Most work belongs in a separate Asteria-oriented Vibepollo fork/host extension;
-   Asteria provides controls/status, streaming and isolated input transport.
-   Native-class performance is a possible target only with hardware headroom.
-5. **Asteria VR:** paired client/host remote PCVR after isolated-session work,
-   whose host-control/lifecycle infrastructure may be reusable. This is a priority
-   order, not a hard technical dependency; PyroWave is not required.
+Asteria stays on Moonlight PC through v1.0. The current release is **v0.3.0**
+with native Vulkan presentation for Experimental PyroWave.
 
-The old M2–M4 Apollo convenience milestones are deprioritized. Capability parsing,
-clipboard, virtual-display requests and server commands may return as supporting
-integrations. Historical identifiers, technical notes and release-qualification
-gates remain in the [porting plan](docs/PORTING_PLAN.md).
-v0.3.0 is released with the completed native Vulkan PyroWave path.
-Controlled performance qualification and v1.0 polish are next.
-Isolated sessions and VR remain future work, outside this release.
+| Release | Focus |
+| --- | --- |
+| **v0.4.0** | Validate the merged Moonlight and dependency updates on x64 and native ARM64. Benchmark PyroWave retry scheduling against the previous behavior and compare with AV1. |
+| **v0.5.0** | Test Amaterasu pairing, streaming and PyroWave negotiation while preserving Vibepollo compatibility. |
+| **v1.0.0** | Polish the existing interface, improve diagnostics and qualify stability, performance and release packages on both architectures. |
+| **v2.0** | Evaluate Tsuki as the new upstream, redesign the interface on the chosen foundation, add advanced profiles and integrate Amaterasu MultiSeat. |
+| **v3.0** | Develop remote PCVR with host and client support. |
+
+See the [release plan](docs/PORTING_PLAN.md#scope-and-dependency-order) and
+[current checklist](docs/NEXT_STEP.md#planned-order). PyroWave remains
+Experimental pending a separate decision.
 
 ### Planned Asteria VR
 
-Asteria VR is a PC-to-PC remote PCVR feature: the host PC runs SteamVR and renders the game, while the VR headset is physically connected to a Windows client PC. This requires an Asteria-oriented Vibepollo fork/host extension for SteamVR/OpenXR, virtual HMD integration, pose ingestion, stereo capture and session timing/lifecycle. The client handles the local headset/runtime, tracking/input transport, stereo decoding, presentation and timing/reprojection. The design is headset-agnostic; a PSVR2 with its PC adapter may eventually be one locally attached configuration, alongside other PCVR headsets.
+Asteria VR is a PC-to-PC remote PCVR feature: the host PC runs SteamVR and renders the game, while the VR headset is physically connected to a Windows client PC. This requires host support for SteamVR/OpenXR, virtual HMD integration, pose ingestion, stereo capture and session timing/lifecycle. The client handles the local headset/runtime, tracking/input transport, stereo decoding, presentation and timing/reprojection. The design is headset-agnostic; a PSVR2 with its PC adapter may eventually be one locally attached configuration, alongside other PCVR headsets.
 
 This is separate from the PSVR2 wireless-adapter project, which uses a phone and wearable bridge. Asteria VR does not use that bridge. It also does not depend on the optional M1B PyroWave codec experiment, although later codec or transport work may be reusable. See [the VR phase in the porting plan](docs/PORTING_PLAN.md) for staged implementation and qualification.
 
