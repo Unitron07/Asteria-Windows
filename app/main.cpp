@@ -17,7 +17,6 @@
 #include <QTextStream>
 #include <QThreadPool>
 #include <QRunnable>
-#include <QTime>
 #include <QDateTime>
 #include <QDir>
 #include <QSettings>
@@ -184,6 +183,19 @@ void liLogMessage(const char* format, ...)
     va_end(ap);
 }
 
+static QString getLogTimestamp()
+{
+    qint64 totalSeconds = s_LoggerTime.elapsed() / 1000;
+    qint64 hours = totalSeconds / 3600;
+    qint64 minutes = (totalSeconds % 3600) / 60;
+    qint64 seconds = totalSeconds % 60;
+
+    return QString::asprintf("%02lld:%02lld:%02lld",
+                             (long long)hours,
+                             (long long)minutes,
+                             (long long)seconds);
+}
+
 void sdlLogToDiskHandler(void*, int category, SDL_LogPriority priority, const char* message)
 {
     QString priorityTxt;
@@ -224,8 +236,7 @@ void sdlLogToDiskHandler(void*, int category, SDL_LogPriority priority, const ch
         break;
     }
 
-    QTime logTime = QTime::fromMSecsSinceStartOfDay(s_LoggerTime.elapsed());
-    QString txt = QString("%1 - SDL %2 (%3): %4\n").arg(logTime.toString()).arg(priorityTxt).arg(category).arg(message);
+    QString txt = QString("%1 - SDL %2 (%3): %4\n").arg(getLogTimestamp(), priorityTxt, QString::number(category), QString(message));
 
     logToLoggerStream(txt);
 }
@@ -261,8 +272,7 @@ void qtLogToDiskHandler(QtMsgType type, const QMessageLogContext&, const QString
         break;
     }
 
-    QTime logTime = QTime::fromMSecsSinceStartOfDay(s_LoggerTime.elapsed());
-    QString txt = QString("%1 - Qt %2: %3\n").arg(logTime.toString()).arg(typeTxt).arg(msg);
+    QString txt = QString("%1 - Qt %2: %3\n").arg(getLogTimestamp(), typeTxt, msg);
 
     logToLoggerStream(txt);
 }
@@ -289,8 +299,7 @@ void ffmpegLogToDiskHandler(void* ptr, int level, const char* fmt, va_list vl)
     av_log_format_line(ptr, level, fmt, vl, lineBuffer, sizeof(lineBuffer), &printPrefix);
 
     if (shouldPrefixThisMessage) {
-        QTime logTime = QTime::fromMSecsSinceStartOfDay(s_LoggerTime.elapsed());
-        QString txt = QString("%1 - FFmpeg: %2").arg(logTime.toString()).arg(lineBuffer);
+        QString txt = QString("%1 - FFmpeg: %2").arg(getLogTimestamp(), QString(lineBuffer));
         logToLoggerStream(txt);
     }
     else {
@@ -700,6 +709,7 @@ int main(int argc, char *argv[])
 
     // Register custom metatypes for use in signals
     qRegisterMetaType<NvApp>("NvApp");
+    qRegisterMetaType<QSharedPointer<NvComputer>>("QSharedPointer<NvComputer>");
 
     // Allow the display to sleep by default. We will manually use SDL_DisableScreenSaver()
     // and SDL_EnableScreenSaver() when appropriate. This hint must be set before
@@ -1067,7 +1077,9 @@ int main(int argc, char *argv[])
             ListCommandLineParser listParser;
             listParser.parse(app.arguments());
             auto launcher = new CliListApps::Launcher(listParser.getHost(), listParser, &app);
-            launcher->execute(new ComputerManager(StreamingPreferences::get()));
+            auto computerManager = new ComputerManager(StreamingPreferences::get());
+            computerManager->setParent(&app);
+            launcher->execute(computerManager);
             hasGUI = false;
             break;
         }

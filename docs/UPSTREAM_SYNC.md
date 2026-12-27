@@ -13,8 +13,25 @@ listed for CVE-2026-33546, CVE-2026-33547 and CVE-2026-41210 in the
 Those notes describe malicious-host connection crashes; this is not a broader
 security assurance. Some fixes were already inherited before the 17-commit delta.
 The common-c gitlink already matched v6.2.0 (`f900dd476...`); its reviewed
-PyroWave patch still applies. Windows dependencies now use verified v19 archives
+PyroWave patch still applies. Windows dependencies moved to verified v19 archives
 for both architectures, including upstream FFmpeg/SDL/OpenSSL fixes.
+
+## 15b25fa0 sync (December 2026)
+
+Merges 169 commits after `3311ef3b` and closes #90. Pairing, client key generation and
+server identity now live in common-c, with new hardening for redirects, cookies, TLS
+resumption and host-supplied text. Deliberate Asteria choices kept in this merge:
+
+- Codec-aware bitrate policy in `StreamingPreferences`: no "Unlock bitrate limit" option,
+  the 800 Mbps automatic PyroWave cap stays, and `Session`'s YUV 4:4:4 fallback clamps
+  with `maximumBitrateKbps()`.
+- PyroWave's authenticated host check, launch errors and performance capture. Cleanup
+  timing covers whichever of the two `LiStopConnection()` calls runs.
+- Dependabot instead of Renovate, and Asteria naming in new strings and the WiX bundle.
+
+PyroWave still needs the exact pinned certificate, so it refuses hosts trusted through a
+public CA and hosts whose stored certificate no longer matches exactly, even where the
+new upstream identity rules accept them for standard codecs.
 
 ## Weekly proposals
 

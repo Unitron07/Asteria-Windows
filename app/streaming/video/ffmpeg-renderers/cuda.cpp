@@ -108,7 +108,7 @@ bool CUDAGLInteropHelper::registerBoundTextures()
 
     // Register each plane as a separate resource
     for (int i = 0; i < NV12_PLANES; i++) {
-        GLint tex;
+        GLint tex = 0;
 
         // Get the ID of this plane's texture
         glActiveTexture(GL_TEXTURE0 + i);
@@ -116,6 +116,7 @@ bool CUDAGLInteropHelper::registerBoundTextures()
         if (tex == 0) {
             SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "No GL texture bound to slot %d", i);
             err = 211; // CUDA_ERROR_NOT_MAPPED
+            unregisterTextures();
             goto Exit;
         }
 
@@ -199,6 +200,8 @@ bool CUDAGLInteropHelper::copyCudaFrameToTextures(AVFrame* frame)
             goto UnmapExit;
         }
 
+        size_t planeWidthBytes = (size_t)(i == 0 ? frame->width : AV_CEIL_RSHIFT(frame->width, 1) * 2);
+
         // Do the copy
         CUDA_MEMCPY2D cu2d = {
             .srcMemoryType = CU_MEMORYTYPE_DEVICE,
@@ -206,9 +209,9 @@ bool CUDAGLInteropHelper::copyCudaFrameToTextures(AVFrame* frame)
             .srcPitch = (size_t)frame->linesize[i],
             .dstMemoryType = CU_MEMORYTYPE_ARRAY,
             .dstArray = cudaArray,
-            .dstPitch = (size_t)frame->width >> i,
-            .WidthInBytes = (size_t)frame->width,
-            .Height = (size_t)frame->height >> i
+            .dstPitch = planeWidthBytes,
+            .WidthInBytes = planeWidthBytes,
+            .Height = (size_t)(i == 0 ? frame->height : AV_CEIL_RSHIFT(frame->height, 1))
         };
         err = m_Funcs->cuMemcpy2D(&cu2d);
         if (err != CUDA_SUCCESS) {

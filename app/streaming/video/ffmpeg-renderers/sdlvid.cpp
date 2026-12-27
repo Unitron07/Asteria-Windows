@@ -113,7 +113,14 @@ bool SdlRenderer::isPixelFormatSupported(int videoFormat, AVPixelFormat pixelFor
         const int expectedLog2ChromaW = (videoFormat & VIDEO_FORMAT_MASK_YUV444) ? 0 : 1;
         const int expectedLog2ChromaH = (videoFormat & VIDEO_FORMAT_MASK_YUV444) ? 0 : 1;
 
-        return formatDesc->comp[0].depth == expectedPixelDepth &&
+#if LIBSWSCALE_VERSION_INT >= AV_VERSION_INT(8, 8, 100)
+        bool swsSupported = sws_test_format(pixelFormat, 0);
+#else
+        bool swsSupported = sws_isSupportedInput(pixelFormat);
+#endif
+
+        return swsSupported &&
+               formatDesc->comp[0].depth == expectedPixelDepth &&
                formatDesc->log2_chroma_w == expectedLog2ChromaW &&
                formatDesc->log2_chroma_h == expectedLog2ChromaH;
     }
@@ -239,14 +246,7 @@ void SdlRenderer::renderOverlay(Overlay::OverlayType type)
                 SDL_DestroyTexture(m_OverlayTextures[type]);
             }
 
-            if (type == Overlay::OverlayStatusUpdate) {
-                // Bottom Left
-                SDL_Rect viewportRect;
-                SDL_RenderGetViewport(m_Renderer, &viewportRect);
-                m_OverlayRects[type].x = 0;
-                m_OverlayRects[type].y = viewportRect.h - newSurface->h;
-            }
-            else if (type == Overlay::OverlayDebug) {
+            if (type == Overlay::OverlayDebug) {
                 // Top left
                 m_OverlayRects[type].x = 0;
                 m_OverlayRects[type].y = 0;
@@ -266,8 +266,20 @@ void SdlRenderer::renderOverlay(Overlay::OverlayType type)
 
         // If we have an overlay texture, render it too
         if (m_OverlayTextures[type] != nullptr) {
+            if (type == Overlay::OverlayStatusUpdate) {
+                // Bottom left (recomputed each frame in case the window was resized)
+                SDL_Rect viewportRect;
+                SDL_RenderGetViewport(m_Renderer, &viewportRect);
+                m_OverlayRects[type].x = 0;
+                m_OverlayRects[type].y = viewportRect.h - m_OverlayRects[type].h;
+            }
+
             SDL_RenderCopy(m_Renderer, m_OverlayTextures[type], nullptr, &m_OverlayRects[type]);
         }
+    }
+    else if (m_OverlayTextures[type] != nullptr) {
+        SDL_DestroyTexture(m_OverlayTextures[type]);
+        m_OverlayTextures[type] = nullptr;
     }
 }
 
@@ -514,14 +526,15 @@ ReadbackRetry:
                 }
             }
 
+            int chromaHeight = AV_CEIL_RSHIFT(frame->height, 1);
             if (frame->linesize[1] == texturePitch) {
                 memcpy(pixels + (texturePitch * frame->height),
                        frame->data[1],
-                       frame->linesize[1] * frame->height / 2);
+                       frame->linesize[1] * chromaHeight);
             }
             else {
                 int pitch = SDL_min(frame->linesize[1], texturePitch);
-                for (int i = 0; i < frame->height / 2; i++) {
+                for (int i = 0; i < chromaHeight; i++) {
                     memcpy(pixels + (texturePitch * (frame->height + i)),
                            frame->data[1] + (frame->linesize[1] * i),
                            pitch);

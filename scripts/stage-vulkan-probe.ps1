@@ -15,8 +15,8 @@ $notices = Join-Path $stage 'source-notices'
 New-Item -ItemType Directory -Force -Path $notices | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'LICENSE'),(Join-Path $source 'scripts/baseline-deps.json') -Destination $notices
 foreach ($entry in @(
-    @{file='SDL2-compat-LICENSE.txt';url='https://raw.githubusercontent.com/libsdl-org/sdl2-compat/e4df8a55f20da762290a78c2bbe8f8d89d01486a/LICENSE.txt'},
-    @{file='SDL3-LICENSE.txt';url='https://raw.githubusercontent.com/libsdl-org/SDL/829a65d769d935c4852f8159e964312c0957260a/LICENSE.txt'})) {
+    @{file='SDL2-compat-LICENSE.txt';url='https://raw.githubusercontent.com/libsdl-org/sdl2-compat/70eb2f9ca687eefa25400b2d1cca5c7a835da98f/LICENSE.txt'},
+    @{file='SDL3-LICENSE.txt';url='https://raw.githubusercontent.com/libsdl-org/SDL/e02f6860c2290c527e01edbcd0647add4863ab33/LICENSE.txt'})) {
     Invoke-WebRequest -Uri $entry.url -OutFile (Join-Path $notices $entry.file)
 }
 Copy-Item -LiteralPath (Join-Path $VulkanHeadersRoot 'LICENSE.md') -Destination (Join-Path $notices 'Vulkan-Headers-LICENSE.md')

@@ -1,10 +1,13 @@
-<Project Sdk="WixToolset.Sdk/7.0.0">
+<Project Sdk="WixToolset.Sdk/7.0.1">
   <PropertyGroup>
     <OutputType>Bundle</OutputType>
     <OutputName>AsteriaSetup</OutputName>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <DefineConstants>Debug</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);GameInputRedistMsi=$(PkgMicrosoft_GameInput)\redist\GameInputRedist.msi</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <OutputPath>$(INSTALLER_FOLDER)\</OutputPath>
@@ -23,7 +26,8 @@
     <Exec Command='signtool.exe sign $(SIGNTOOL_PARAMS) %(SignBundle.FullPath)' />
   </Target>
   <ItemGroup>
-    <PackageReference Include="WixToolset.Bal.wixext" Version="7.0.0" />
-    <PackageReference Include="WixToolset.Util.wixext" Version="7.0.0" />
+    <PackageReference Include="Microsoft.GameInput" Version="4.1.327" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="WixToolset.Bal.wixext" Version="7.0.1" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="7.0.1" />
   </ItemGroup>
 </Project>

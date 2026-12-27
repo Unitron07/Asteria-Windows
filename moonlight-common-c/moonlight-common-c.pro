@@ -34,7 +34,14 @@ macx:!disable-prebuilts {
 }
 unix:if(!macx|disable-prebuilts) {
     CONFIG += link_pkgconfig
-    PKGCONFIG += openssl
+    PKGCONFIG += expat
+
+    # We have our own static OpenSSL build for Steam Link
+    if(!config_SL|disable-prebuilts) {
+        PKGCONFIG += openssl
+    } else {
+        INCLUDEPATH += $$PWD/../libs/steamlink/include
+    }
 }
 
 COMMON_C_DIR = $$PWD/moonlight-common-c
@@ -61,6 +68,7 @@ SOURCES += \
     $$COMMON_C_DIR/src/InputStream.c \
     $$COMMON_C_DIR/src/LinkedBlockingQueue.c \
     $$COMMON_C_DIR/src/Misc.c \
+    $$COMMON_C_DIR/src/Pairing.c \
     $$COMMON_C_DIR/src/Platform.c \
     $$COMMON_C_DIR/src/PlatformCrypto.c \
     $$COMMON_C_DIR/src/PlatformSockets.c \

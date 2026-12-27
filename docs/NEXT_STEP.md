@@ -21,7 +21,8 @@ published build and the benchmark reference.
 | Pacer aggregate surface budget (9), rebased onto upstream's Pacer fixes | #58 | Merged |
 | Native PyroWave retry within one frame period (Phase 2 step 3) | #78 | Draft: CI and owner smoke |
 | Moonlight `3311ef3b` sync and common-c `ff76040`, PyroWave patch kept on Vibepollo's wire values | #88 | Merged |
-| common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | replaces #94 | Draft: CI and owner smoke |
+| common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | #95 | Draft: CI and owner smoke |
+| Moonlight `15b25fa0` sync: pairing and server identity moved to common-c, v27 dependencies | this sync PR (#90) | Draft: CI and owner smoke |
 
 ### Open items and blockers
 
@@ -31,11 +32,9 @@ published build and the benchmark reference.
   [COMMON_C_FF76040.md](COMMON_C_FF76040.md). New values are reserved upstream by
   moonlight-common-c#179; Vibepollo still sends the old ones, so Asteria uses separate
   temporary names. See [COMMON_C_B926036.md](COMMON_C_B926036.md).
-- **Next upstream sync:** Moonlight's Dec 8-9 logger API change and pairing move to
-  moonlight-common-c (`cd84021d`, common-c `81cdfa0`) were deliberately left for later.
-- **Prebuilt dependencies:** Asteria builds from the hash-pinned v19 archives in
-  `scripts/baseline-deps.json`; upstream's setup scripts now name v21. Moving to v21
-  needs a separate change with verified hashes.
+- **Prebuilt dependencies:** Asteria builds from the hash-pinned v27 archives in
+  `scripts/baseline-deps.json`, matching upstream's setup scripts. v27 adds expat, which
+  common-c pairing needs.
 - **#64:** the automatic-bitrate part is fixed in #72. A same-bitrate AV1
   comparison (Asteria vs upstream at 120 Mbps) is still to be requested.
 

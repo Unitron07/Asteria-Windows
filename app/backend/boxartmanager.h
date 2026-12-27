@@ -1,7 +1,9 @@
 #pragma once
 
 #include "computermanager.h"
-#include <QDir>
+#include <QPair>
+#include <QSet>
+#include <QString>
 #include <QThreadPool>
 #include <QUrl>
 
@@ -15,29 +17,30 @@ public:
     explicit BoxArtManager(QObject *parent = nullptr);
 
     QUrl
-    loadBoxArt(NvComputer* computer, NvApp& app);
+    loadBoxArt(QSharedPointer<NvComputer> computer, NvApp& app);
 
     static
     void
-    deleteBoxArt(NvComputer* computer);
+    deleteBoxArt(QSharedPointer<NvComputer> computer);
 
 signals:
     void
-    boxArtLoadComplete(NvComputer* computer, NvApp app, QUrl image);
+    boxArtLoadComplete(QSharedPointer<NvComputer> computer, NvApp app, QUrl image);
 
 public slots:
 
 private slots:
     void
-    handleBoxArtLoadComplete(NvComputer* computer, NvApp app, QUrl image);
+    handleBoxArtLoadComplete(QSharedPointer<NvComputer> computer, NvApp app, QUrl image);
 
 private:
     QUrl
-    loadBoxArtFromNetwork(NvComputer* computer, int appId);
+    loadBoxArtFromNetwork(QSharedPointer<NvComputer> computer, int appId);
 
     QString
-    getFilePathForBoxArt(NvComputer* computer, int appId);
+    getFilePathForBoxArt(QSharedPointer<NvComputer> computer, int appId) const;
 
-    QDir m_BoxArtDir;
+    QString m_BoxArtDir;
     QThreadPool m_ThreadPool;
+    QSet<QPair<QString, int>> m_PendingFetches;
 };
