@@ -109,10 +109,11 @@ exit /b 0
     } finally { $env:CI_VERSION = $savedVersion }
     $deploy = Join-Path $SourceRoot "build/deploy-$Architecture-release"
     $notices = Join-Path $deploy 'source-notices'
-    # The pinned upstream reference build predates mini-sps-patcher.
-    $spsLicenses = if (Test-Path -LiteralPath (Join-Path $SourceRoot 'h264bitstream/LICENSE')) {
+    # The pinned upstream reference build predates mini-sps-patcher. Keep the outer @():
+    # an if expression unrolls a one-item array, and + would then join strings.
+    $spsLicenses = @(if (Test-Path -LiteralPath (Join-Path $SourceRoot 'h264bitstream/LICENSE')) {
         @('h264bitstream/LICENSE')
-    } else { @('mini-sps-patcher/mini-sps-patcher/LICENSE', 'mini-sps-patcher/mini-sps-patcher/h264bitstream/LICENSE') }
+    } else { @('mini-sps-patcher/mini-sps-patcher/LICENSE', 'mini-sps-patcher/mini-sps-patcher/h264bitstream/LICENSE') })
     foreach ($license in $spsLicenses + @('LICENSE',
         'qmdnsengine/qmdnsengine/LICENSE.txt', 'app/SDL_GameControllerDB/LICENSE',
         'moonlight-common-c/moonlight-common-c/LICENSE.txt',
