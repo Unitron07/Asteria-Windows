@@ -14,14 +14,24 @@ harness = r'''
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <set>
 #include <SDL_scancode.h>
 #include <Limelight.h>
 #define Q_FALLTHROUGH() [[fallthrough]]
 #define SDL_LogInfo(...) ((void)0)
+#define SDL_RELEASED 0
+#define SDL_PRESSED 1
 MACROS
-struct Event { struct { SDL_Scancode scancode; } keysym; };
+struct Event { struct { SDL_Scancode scancode; } keysym; uint8_t state = SDL_PRESSED; };
 struct Key { short code = 0; char modifiers = 0, flags = 0; };
-bool isSystemKeyCaptureActive() { return true; }
+// Stand-in for the QSet<uint32_t> member.
+struct KeySet {
+    std::set<uint32_t> keys;
+    bool contains(uint32_t key) const { return keys.count(key) != 0; }
+} m_KeysDown;
+bool captureActive = true;
+bool isSystemKeyCaptureActive() { return captureActive; }
+// Leaves result untouched when the production code drops the event.
 void map(Event* event, Key& result) {
     short keyCode = 0;
     char modifiers = 0, flags = 0;
@@ -56,6 +66,28 @@ int main() {
     Key a, b; map(&enter, a); map(&numpad, b);
     if (MAKE_KEYPRESS_STATE(a.code,a.modifiers,a.flags) == MAKE_KEYPRESS_STATE(b.code,b.modifiers,b.flags))
         std::abort();
+    // Windows keys: dropped without system key capture, unless this is the release of a
+    // key that was already sent, which would otherwise stay stuck down on the host.
+    for (auto scan : {SDL_SCANCODE_LGUI, SDL_SCANCODE_RGUI}) {
+        Event press{{scan}}, release{{scan}, SDL_RELEASED};
+        Key down, dropped, up;
+        captureActive = true;
+        map(&press, down);
+        if (!down.code) std::abort();
+        captureActive = false;
+        map(&press, dropped);
+        if (dropped.code) std::abort();
+        map(&release, dropped);
+        if (dropped.code) std::abort();
+        // Record the press exactly as handleKeyEvent() does.
+        m_KeysDown.keys.insert(MAKE_KEYPRESS_STATE(down.code, down.modifiers, down.flags));
+        map(&release, up);
+        if (up.code != down.code || up.modifiers != down.modifiers) {
+            std::fprintf(stderr, "Held key %d release was dropped\n", int(scan)); std::abort();
+        }
+        m_KeysDown.keys.clear();
+    }
+    captureActive = true;
     std::puts("Keyboard mapping and release-state regressions passed");
 }
 '''
