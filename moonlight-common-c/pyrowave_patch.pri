@@ -5,7 +5,7 @@ COMMON_C_CHECKOUT = $$PWD/moonlight-common-c
 COMMON_C_PATCH = $$PWD/../scripts/pyrowave/common-c-p1a.patch
 exists($$COMMON_C_CHECKOUT/.git) {
     COMMON_C_PIN = $$system(git -C $$shell_quote($$COMMON_C_CHECKOUT) rev-parse HEAD)
-    !equals(COMMON_C_PIN, ff760406382ab819c1d371e954ac6a3de4f9984a): error("Unexpected common-c revision; review/rebase the P1a patch first")
+    !equals(COMMON_C_PIN, b9260364ceec3cdf41cd617aab11a7a0bdbdbc6c): error("Unexpected common-c revision; review/rebase the P1a patch first")
 } else {
     # The corresponding-source archive contains the already patched submodule,
     # without Git metadata. Require that delta rather than resolving a parent HEAD.

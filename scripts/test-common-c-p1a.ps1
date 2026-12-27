@@ -19,14 +19,14 @@ function Assert-Rejected([scriptblock]$Action, [string]$Message) {
 
 # A synthetic revision with the exact same tree proves the SHA check is active.
 # This also works with Actions' shallow submodule checkout, without fetching history.
-$tree = git -C $fixture rev-parse 'ff760406382ab819c1d371e954ac6a3de4f9984a^{tree}'
+$tree = git -C $fixture rev-parse 'b9260364ceec3cdf41cd617aab11a7a0bdbdbc6c^{tree}'
 if ($LASTEXITCODE) { throw 'Reviewed tree unavailable' }
 $unexpected = git -C $fixture -c user.name=Fixture -c user.email=fixture@example.invalid commit-tree $tree -m 'Unexpected revision fixture'
 if ($LASTEXITCODE) { throw 'Cannot create unexpected revision fixture' }
 git -C $fixture checkout --quiet $unexpected
 if ($LASTEXITCODE) { throw 'Unexpected revision fixture unavailable' }
 Assert-Rejected { & "$PSScriptRoot/apply-common-c-p1a.ps1" -SourceRoot $scratch } 'Unexpected common-c gitlink'
-git -C $fixture checkout --quiet ff760406382ab819c1d371e954ac6a3de4f9984a
+git -C $fixture checkout --quiet b9260364ceec3cdf41cd617aab11a7a0bdbdbc6c
 if ($LASTEXITCODE) { throw 'New revision fixture unavailable' }
 & "$PSScriptRoot/apply-common-c-p1a.ps1" -SourceRoot $scratch
 $before = git -C $fixture diff

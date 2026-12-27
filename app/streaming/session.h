@@ -78,11 +78,17 @@ public:
             {SCM_AV1_MAIN10, VIDEO_FORMAT_AV1_MAIN10},
             {SCM_AV1_HIGH8_444, VIDEO_FORMAT_AV1_HIGH8_444},
             {SCM_AV1_HIGH10_444, VIDEO_FORMAT_AV1_HIGH10_444},
-            // SCM_PYROWAVE and SCM_PYROWAVE_HDR10 equal SCM_MPEG2 and SCM_H263P, so an
+            // SCM_VIBEPOLLO_PYROWAVE and SCM_VIBEPOLLO_PYROWAVE_HDR10 equal SCM_MPEG2 and SCM_H263P, so an
             // MPEG-2 host also looks PyroWave-capable here; RTSP DESCRIBE validation
             // refuses it before streaming. They also cover those bits for the assert below.
-            {SCM_PYROWAVE, VIDEO_FORMAT_PYROWAVE},
+            {SCM_VIBEPOLLO_PYROWAVE, VIDEO_FORMAT_PYROWAVE},
             // Recognize reserved host capabilities without enabling P1b profiles.
+            {SCM_VIBEPOLLO_PYROWAVE_444, 0},
+            {SCM_VIBEPOLLO_PYROWAVE_HDR10, 0},
+            {SCM_VIBEPOLLO_PYROWAVE_HDR10_444, 0},
+            // Values reserved upstream (moonlight-common-c#179). No host sends them yet, so
+            // recognize them without offering PyroWave until bitStreamFormat 100 is supported.
+            {SCM_PYROWAVE, 0},
             {SCM_PYROWAVE_444, 0},
             {SCM_PYROWAVE_HDR10, 0},
             {SCM_PYROWAVE_HDR10_444, 0},
@@ -230,9 +236,6 @@ private:
 
     static
     void clConnectionTerminated(int errorCode);
-
-    static
-    void clLogMessage(const char* format, ...);
 
     static
     void clRumble(unsigned short controllerNumber, unsigned short lowFreqMotor, unsigned short highFreqMotor);

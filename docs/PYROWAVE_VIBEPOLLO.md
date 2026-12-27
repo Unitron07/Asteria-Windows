@@ -29,7 +29,7 @@ updates are documentation-only. v0.1.0 evidence below remains historical.
 
 The contract is Vibepollo at `8a8c4b03a280ab9f567beb380110abb80f5220b8`, codec
 `186f0393b77f7755953b5ecde994bb1cec2e4155`, bitstream ID `186f0393`, C API 0.6.0.
-Only SDR 8-bit 4:2:0 is advertised: `SCM_PYROWAVE=0x00800000`, client format
+Only SDR 8-bit 4:2:0 is advertised: `SCM_VIBEPOLLO_PYROWAVE=0x00800000`, client format
 `0x01000000` (moved from `0x010000` with common-c `ff76040`), exact DESCRIBE `a=rtpmap:99 PYROWAVE/90000` and exactly one valid,
 matching `a=x-ss-pyrowave.bitstream:186f0393`; ANNOUNCE uses `bitStreamFormat=3`.
 No record-feature or adaptive-FEC attribute is sent, preserving compatibility framing.
@@ -49,11 +49,12 @@ Malformed independent frames clear decoder state and can recover on the next fra
 runtime/presentation failure ends the attempt. Retry is manual: choose a standard
 codec and reconnect. No hot switch or automatic host launch/resume replay occurs.
 
-The reviewed common-c gitlink is `ff760406382ab819c1d371e954ac6a3de4f9984a`.
+The reviewed common-c gitlink is `b9260364ceec3cdf41cd617aab11a7a0bdbdbc6c`.
 Upstream now uses `SCM_PYROWAVE`/`SCM_PYROWAVE_HDR10`'s values for MPEG-2/H.263+
 and `bitStreamFormat=3` for MPEG-2. Asteria keeps Vibepollo's wire values and only
 negotiates PyroWave when DESCRIBE carries the PyroWave rtpmap and bitstream ID; see
-[the ff76040 review](COMMON_C_FF76040.md).
+[the ff76040 review](COMMON_C_FF76040.md). The `VIBEPOLLO` names are temporary; see
+[the b926036 review](COMMON_C_B926036.md).
 `scripts/pyrowave/common-c-p1a.patch` is a maintained, separately reviewable delta
 to Limelight constants, strict SDP validation, ANNOUNCE and opaque-picture
 validation. qmake verifies the pin and applies it idempotently; the explicit

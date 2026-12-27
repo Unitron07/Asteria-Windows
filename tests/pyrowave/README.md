@@ -19,7 +19,7 @@ rejection. The handshake fixture does not test real sockets, encryption or pairi
 The input text suite runs production UTF-8 packing and legacy pacing against a fake
 control stream, so host text handling still needs a live check.
 Run `./scripts/test-common-c-p1a.ps1` for SHA, idempotence and patched-source/archive
-guards. See [the ff76040 review](../../docs/COMMON_C_FF76040.md).
+guards. See [the b926036 review](../../docs/COMMON_C_B926036.md).
 
 Runtime policy tests inject a mock C API/Vulkan-property module on both targets,
 cover preferred fragment/compute GPU modes independently of vendor IDs, nonfatal

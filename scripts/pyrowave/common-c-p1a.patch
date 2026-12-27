@@ -1,49 +1,47 @@
-# Asteria P1a base: ff760406382ab819c1d371e954ac6a3de4f9984a
-# Reviewed 94c65fd..ff76040: MPEG-2/H.263+ negotiation (VideoFormats.c), C23 const fixes, enet update.
-# Client-local VIDEO_FORMAT_PYROWAVE moves to 0x01000000 (clear of MPEG-2/H.263+); Vibepollo wire SCM bits and bitStreamFormat 3 are unchanged.
-# Review and regression coverage: docs/COMMON_C_FF76040.md
+# Asteria P1a base: b9260364ceec3cdf41cd617aab11a7a0bdbdbc6c
+# Reviewed ff76040..b926036: see docs/COMMON_C_B926036.md. Upstream now reserves PyroWave values (#179).
+# TEMPORARY: SCM_VIBEPOLLO_PYROWAVE* and VIBEPOLLO_PYROWAVE_BITSTREAM_FORMAT are what Vibepollo sends today.
 
 diff --git a/src/Limelight.h b/src/Limelight.h
-index e47139051719d3a8c6222aca1464ef1aba4004cd..c4b6e767b31c2ff89e76bc95a79a4b1dbb52ceb1 100644
+index 4c4b9da8dc26f615e2d514fc0a8caad45c26ae50..f1f02562716d900e2947f0dc3ea15fd005e45e70 100644
 --- a/src/Limelight.h
 +++ b/src/Limelight.h
-@@ -244,6 +244,16 @@ typedef struct _DECODE_UNIT {
- #define VIDEO_FORMAT_MASK_10BIT  0x0000AA00
- #define VIDEO_FORMAT_MASK_YUV444 0x0000CC04
+@@ -276,6 +276,13 @@ typedef struct _DECODE_UNIT {
+ #define VIDEO_FORMAT_PYROWAVE_HDR10_444 0x08000000 // 10-bit 4:4:4
+ #define VIDEO_FORMAT_MASK_PYROWAVE      0x0F000000
  
-+// Asteria experimental PyroWave SDR 8-bit 4:2:0, client-local namespace (never on the
-+// wire). Kept clear of MPEG-2/H.263+ above; matches moonlight-common-c#179.
-+#define VIDEO_FORMAT_PYROWAVE        0x01000000
-+#define VIDEO_FORMAT_MASK_PYROWAVE   0x0F000000
++// Asteria experimental PyroWave SDR 8-bit 4:2:0 negotiation errors.
 +#define ML_ERROR_PYROWAVE_PROFILE    -1100
 +#define ML_ERROR_PYROWAVE_SCM        -1101
 +#define ML_ERROR_PYROWAVE_RTPMAP     -1102
 +#define ML_ERROR_PYROWAVE_BITSTREAM  -1103
 +#define ML_ERROR_PYROWAVE_MISMATCH   -1104
 +
- // If set in the renderer capabilities field, this flag will cause audio/video data to
- // be submitted directly from the receive thread. This should only be specified if the
- // renderer is non-blocking. This flag is valid on both audio and video renderers.
-@@ -524,6 +534,16 @@ void LiInitializeConnectionCallbacks(PCONNECTION_LISTENER_CALLBACKS clCallbacks)
- #define SCM_MPEG2           0x00800000 // Sunshine protocol extension
- #define SCM_H263P           0x02000000 // Sunshine protocol extension
+ // x-ss-video[0].pyrowaveFeatures bits (0x2 was used previously and is not reused)
+ #define PYROWAVE_FEATURE_RECORD_FRAMING 0x1
+ #define PYROWAVE_FEATURE_COMPRESSION    0x8
+@@ -561,6 +568,18 @@ void LiInitializeConnectionCallbacks(PCONNECTION_LISTENER_CALLBACKS clCallbacks)
+ #define SCM_PYROWAVE_HDR10     0x20000000
+ #define SCM_PYROWAVE_HDR10_444 0x40000000
  
-+// Vibepollo host namespace, exactly as current Vibepollo advertises it. SCM_PYROWAVE
-+// and SCM_PYROWAVE_HDR10 share values with SCM_MPEG2 and SCM_H263P: PyroWave is only
++// TEMPORARY: the values Vibepollo actually sends today. Remove once Vibepollo moves to
++// the reserved SCM_PYROWAVE* bits and bitStreamFormat 100 above. The SDR and HDR10 bits
++// equal SCM_MPEG2 and SCM_H263P, and format 3 is MPEG-2 upstream: PyroWave is only
 +// negotiated when DESCRIBE also carries the PyroWave rtpmap and bitstream ID, which an
-+// MPEG-2/H.263+ host never sends. Non-SDR420 bits are reserved/recognized only.
-+#define SCM_PYROWAVE           0x00800000
-+#define SCM_PYROWAVE_444       0x01000000
-+#define SCM_PYROWAVE_HDR10     0x02000000
-+#define SCM_PYROWAVE_HDR10_444 0x04000000
-+#define SCM_MASK_PYROWAVE      0x07800000
++// MPEG-2/H.263+ host never sends. Non-SDR420 bits are recognized only.
++#define SCM_VIBEPOLLO_PYROWAVE           0x00800000
++#define SCM_VIBEPOLLO_PYROWAVE_444       0x01000000
++#define SCM_VIBEPOLLO_PYROWAVE_HDR10     0x02000000
++#define SCM_VIBEPOLLO_PYROWAVE_HDR10_444 0x04000000
++#define SCM_MASK_VIBEPOLLO_PYROWAVE      0x07800000
++#define VIBEPOLLO_PYROWAVE_BITSTREAM_FORMAT 3
 +
  // SCM masks to identify various codec capabilities
  #define SCM_MASK_H264   (SCM_H264 | SCM_H264_HIGH8_444)
  #define SCM_MASK_HEVC   (SCM_HEVC | SCM_HEVC_MAIN10 | SCM_HEVC_REXT8_444 | SCM_HEVC_REXT10_444)
 diff --git a/src/PyroWave.h b/src/PyroWave.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..9e8c744ad86d9ae03e225d3ac74e87774cda87f3
+index 0000000000000000000000000000000000000000..7505a82fe5d73cb1276d3f1968a25bf6e9f5fb90
 --- /dev/null
 +++ b/src/PyroWave.h
 @@ -0,0 +1,57 @@
@@ -62,7 +60,7 @@ index 0000000000000000000000000000000000000000..9e8c744ad86d9ae03e225d3ac74e8777
 +static inline const char* pyrowaveNegotiationError(int error) {
 +    switch (error) {
 +    case ML_ERROR_PYROWAVE_PROFILE: return "explicit SDR 8-bit 4:2:0 PyroWave format required";
-+    case ML_ERROR_PYROWAVE_SCM: return "authenticated host lacks SCM_PYROWAVE (SDR 4:2:0)";
++    case ML_ERROR_PYROWAVE_SCM: return "authenticated host lacks SCM_VIBEPOLLO_PYROWAVE (SDR 4:2:0)";
 +    case ML_ERROR_PYROWAVE_RTPMAP: return "DESCRIBE lacks a=rtpmap:99 PYROWAVE/90000";
 +    case ML_ERROR_PYROWAVE_BITSTREAM: return "DESCRIBE bitstream ID missing, malformed or duplicated";
 +    case ML_ERROR_PYROWAVE_MISMATCH: return "host bitstream ID does not match local 186f0393";
@@ -98,14 +96,14 @@ index 0000000000000000000000000000000000000000..9e8c744ad86d9ae03e225d3ac74e8777
 +    }
 +    // Mixed masks (including HDR/444) are refused rather than choosing another codec.
 +    if (formats != VIDEO_FORMAT_PYROWAVE) return ML_ERROR_PYROWAVE_PROFILE;
-+    if (!(scm & SCM_PYROWAVE)) return ML_ERROR_PYROWAVE_SCM;
++    if (!(scm & SCM_VIBEPOLLO_PYROWAVE)) return ML_ERROR_PYROWAVE_SCM;
 +    if (!info->offered) return ML_ERROR_PYROWAVE_RTPMAP;
 +    if (ids != 1 || malformed) return ML_ERROR_PYROWAVE_BITSTREAM;
 +    if (strcmp(info->bitstream, "186f0393")) return ML_ERROR_PYROWAVE_MISMATCH;
 +    return 0;
 +}
 diff --git a/src/RtspConnection.c b/src/RtspConnection.c
-index 20c2e690b78787cbe3134fe7664f1b5598a59a8c..6d11dafa7fa955f8a766f16c0d7196de6914ff5f 100644
+index e320ac16a71f6573e7422cfd09ae0fa2c8b3a7c9..b7dbd0591d9a5c655f9dbae0a7a3bdd3217def76 100644
 --- a/src/RtspConnection.c
 +++ b/src/RtspConnection.c
 @@ -1,4 +1,5 @@
@@ -114,7 +112,7 @@ index 20c2e690b78787cbe3134fe7664f1b5598a59a8c..6d11dafa7fa955f8a766f16c0d7196de
  #include "Rtsp.h"
  #include "VideoFormats.h"
  
-@@ -1089,8 +1090,25 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
+@@ -879,8 +880,25 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
              goto Exit;
          }
  
@@ -126,7 +124,7 @@ index 20c2e690b78787cbe3134fe7664f1b5598a59a8c..6d11dafa7fa955f8a766f16c0d7196de
 +                                     serverInfo->serverCodecModeSupport,
 +                                     response.payload, response.payloadLength, &info);
 +            Limelog("PyroWave DESCRIBE: SCM=%s PYROWAVE/90000=%s host bitstream=%s local=186f0393\n",
-+                    (serverInfo->serverCodecModeSupport & SCM_PYROWAVE) ? "yes" : "no",
++                    (serverInfo->serverCodecModeSupport & SCM_VIBEPOLLO_PYROWAVE) ? "yes" : "no",
 +                    info.offered ? "yes" : "no", info.bitstream[0] ? info.bitstream : "missing/invalid");
 +            if (ret != 0) {
 +                Limelog("PyroWave rejected: %s\n", pyrowaveNegotiationError(ret));
@@ -143,25 +141,26 @@ index 20c2e690b78787cbe3134fe7664f1b5598a59a8c..6d11dafa7fa955f8a766f16c0d7196de
              Limelog("No mutually supported video codec found in RTSP DESCRIBE response\n");
              ret = -1;
 diff --git a/src/SdpGenerator.c b/src/SdpGenerator.c
-index 0ca207f1540bda6b30f03476f84c39bbda28dd90..aa81a74f7f8f82570d4993a32426b9382fc1d102 100644
+index cfa2d220aa78ce3801df9ad4a6a415a90acade76..112f6ab68ce171dea3aa366834de1459743e1a62 100644
 --- a/src/SdpGenerator.c
 +++ b/src/SdpGenerator.c
-@@ -439,7 +439,12 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
-         snprintf(payloadStr, sizeof(payloadStr), "%d", slicesPerFrame);
-         err |= addAttributeString(&optionHead, "x-nv-video[0].videoEncoderSlicesPerFrame", payloadStr);
+@@ -342,7 +342,13 @@ static PSDP_OPTION getAttributesList(void) {
+     snprintf(payloadStr, sizeof(payloadStr), "%d", slicesPerFrame);
+     err |= addAttributeString(&optionHead, "x-nv-video[0].videoEncoderSlicesPerFrame", payloadStr);
  
--        if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_AV1 | VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
-+        if (NegotiatedVideoFormat == VIDEO_FORMAT_PYROWAVE) {
-+            // Vibepollo wire value (MPEG-2 upstream); the client never offers MPEG-2 with PyroWave.
-+            err |= addAttributeString(&optionHead, "x-nv-vqos[0].bitStreamFormat", "3");
-+            // Omit PyroWave features and adaptiveFec: either opts into P1b records.
-+        }
-+        else if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_AV1 | VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
-             // Sunshine codec extensions use GameStream framing and shared wire identifiers.
-             snprintf(payloadStr, sizeof(payloadStr), "%d", getVideoBitStreamFormat(NegotiatedVideoFormat));
-             if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
+-    if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_AV1 | VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
++    if (NegotiatedVideoFormat == VIDEO_FORMAT_PYROWAVE) {
++        // Vibepollo wire value (MPEG-2 upstream); the client never offers MPEG-2 with PyroWave.
++        snprintf(payloadStr, sizeof(payloadStr), "%d", VIBEPOLLO_PYROWAVE_BITSTREAM_FORMAT);
++        err |= addAttributeString(&optionHead, "x-nv-vqos[0].bitStreamFormat", payloadStr);
++        // Omit PyroWave features and adaptiveFec: either opts into P1b records.
++    }
++    else if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_AV1 | VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
+         // Sunshine codec extensions use GameStream framing and shared wire identifiers.
+         snprintf(payloadStr, sizeof(payloadStr), "%d", getVideoBitStreamFormat(NegotiatedVideoFormat));
+         if (NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_MPEG2 | VIDEO_FORMAT_MASK_H263P)) {
 diff --git a/src/VideoDepacketizer.c b/src/VideoDepacketizer.c
-index 5202cb5320d4c3bc89247c47e47fe34bba00226a..efa2ab35223a6a211fabfc41f363b4c1fe674ed3 100644
+index 27da0ee324aaa84658edf4419c9bab7389d05161..15ba7d3fad855fa54568d4bc8bb1889953c8a092 100644
 --- a/src/VideoDepacketizer.c
 +++ b/src/VideoDepacketizer.c
 @@ -85,7 +85,9 @@ typedef struct _LENTRY_INTERNAL {
