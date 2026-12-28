@@ -1,5 +1,19 @@
 # Validation and release evidence
 
+## Asteria v0.4.0 release record
+
+[Windows streaming preview](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.4.0) was published on 2026-12-28 UTC.
+The annotated tag and both unsigned Windows packages target [97e9c0e9e04ed7a89ca07a07006f5dad5048b177](https://github.com/Unitron07/Asteria-Windows/commit/97e9c0e9e04ed7a89ca07a07006f5dad5048b177).
+
+- [Windows baseline](https://github.com/Unitron07/Asteria-Windows/actions/runs/52226898813) passed for x64 and ARM64, including startup and packaging checks.
+- [PyroWave regressions](https://github.com/Unitron07/Asteria-Windows/actions/runs/52227046322) passed on both architectures, including the presentation/pacing label, percentage and empty sample tests.
+- Vulkan [Stage 2](https://github.com/Unitron07/Asteria-Windows/actions/runs/52227122258), [Stage 3](https://github.com/Unitron07/Asteria-Windows/actions/runs/52227124849), [Stage 4](https://github.com/Unitron07/Asteria-Windows/actions/runs/52227127123) and [Stage 5](https://github.com/Unitron07/Asteria-Windows/actions/runs/52227129556) workflows passed. Hosted workflows cannot establish physical GPU performance.
+- Verified the package manifests, executable architectures and overlay text. All nine public downloads matched their staged SHA-256 hashes. [SHA256SUMS.txt](https://github.com/Unitron07/Asteria-Windows/releases/download/v0.4.0/SHA256SUMS.txt) covers the eight archives.
+
+The owner tested PyroWave with Vibepollo on a Surface Pro 11 before the overlay
+change. Final-package live streaming and matched performance comparisons remain
+open. See [release notes](RELEASE_NOTES_v0.4.0.md).
+
 ## Current native Vulkan ARM64 owner result
 
 Stage 5 is COMPLETE / OWNER-CONFIRMED at implementation
@@ -42,7 +56,7 @@ historical, superseded for the current named ARM64 fallback by this owner result
 
 ## Current state: v0.3.0 released
 
-[Asteria v0.3.0 — Native Vulkan Release](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.3.0) is the latest normal
+[Asteria v0.3.0 — Native Vulkan Release](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.3.0) was the previous normal
 release for Windows x64 and native ARM64. Native Vulkan is preferred for
 Experimental PyroWave on supported hardware; initialization-time fallbacks,
 standard codecs and Automatic selection are retained. Stage 5 is complete.

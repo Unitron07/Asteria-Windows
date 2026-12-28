@@ -1,6 +1,12 @@
 # Porting plan
 
-## Current release — v0.3.0
+## Current release — v0.4.0
+
+[Windows streaming preview](RELEASE_NOTES_v0.4.0.md) shipped for x64 and native ARM64.
+See the [release record](VALIDATION.md#asteria-v040-release-record) for CI and
+hardware coverage. [Amaterasu compatibility](NEXT_STEP.md#planned-order) is next.
+
+## Historical baseline — v0.3.0
 
 [Native Vulkan v0.3.0](RELEASE_NOTES_v0.3.0.md) shipped for x64 and native ARM64.
 The Surface Pro 11 live test covers native Vulkan functionality. Performance and
@@ -58,9 +64,8 @@ Moonlight behavior remain the baseline; do not add complexity merely to optimize
 Keep Moonlight PC as upstream through v1.0. The release sequence below takes
 precedence over the historical milestone numbers and engineering checklists.
 
-1. **v0.4.0 — Stabilize the merged changes.** Verify the Moonlight sync, v27
-   dependencies, pairing, bitrate controls and native retry scheduling. Compare
-   PyroWave with AV1 on Surface and qualify both portable packages.
+1. **v0.4.0 — Published.** The Moonlight sync, v27 dependencies, bitrate controls
+   and native retry changes shipped. Matched Surface measurements remain open.
 2. **v0.5.0 — Amaterasu compatibility.** Test pairing, app launch, standard codecs,
    PyroWave negotiation, HDR where supported, audio, input and reconnect. Retest
    Vibepollo and document supported host versions. Identify MultiSeat requirements

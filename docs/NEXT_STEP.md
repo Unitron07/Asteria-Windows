@@ -1,19 +1,11 @@
-# Next step — qualify v0.4.0
+# Next step — v0.5.0 host compatibility
 
-Updated 2026-12-27. **Verify the combined Windows builds first.** PRs #95,
-#96 and #78 have merged. Check the x64 and native ARM64 runs for the same
-commit on `main` before testing its portable packages. Record the commit,
-workflow links and hardware results in [VALIDATION.md](VALIDATION.md).
+[v0.4.0](RELEASE_NOTES_v0.4.0.md) is published. Start the Amaterasu checks
+with standard codecs, then verify PyroWave and retest Vibepollo. See the
+[release test record](VALIDATION.md#asteria-v040-release-record) for CI coverage.
+Live hardware and matched performance checks remain open.
 
-Phase 1A capture (#45), the demand gate (#50), cross-codec audit (#51) and
-[Phase 2 retry scheduling](PERFORMANCE_PHASE2.md#implementation-order) (#78)
-are in place. The focused Surface comparison below is separate from the
-paused broader Phase 1B campaign.
-
-## Current state since v0.3.0
-
-These changes are on `main` but not yet in a release; v0.3.0 remains the latest
-published build and the benchmark reference.
+## Changes shipped in v0.4.0
 
 | Change | PR | Status |
 | --- | --- | --- |
@@ -27,7 +19,7 @@ published build and the benchmark reference.
 | common-c `b926036`, temporary `SCM_VIBEPOLLO_PYROWAVE*` values, global logging callback | #95 | Merged |
 | Moonlight `15b25fa0` sync: pairing and server identity moved to common-c, v27 dependencies | #96 (issue #90) | Merged |
 
-### Open items and blockers
+### Compatibility notes and open items and blockers
 
 - **PyroWave/MPEG-2 value overlap.** Upstream common-c uses PyroWave's former values
   for MPEG-2/H.263+. Asteria now keeps its client-local PyroWave value clear of them
@@ -40,11 +32,12 @@ published build and the benchmark reference.
   common-c pairing needs.
 - **#64:** the automatic-bitrate part is fixed in #72. A 120 Mbps AV1 comparison
   with upstream is a separate diagnostic follow-up.
+
 ### Planned order
 
-#### v0.4.0 — Stabilize and measure
+#### v0.4.0 — Release and hardware follow-up
 
-- [ ] Verify CI and clean portable launches on x64 and native ARM64. Check v27
+- [x] Verify CI and automated startup on x64 and native ARM64. Check v27
       dependencies and confirm the packages come from the same source commit.
 - [ ] Reuse an existing pairing and pair a new host. Check app discovery, launch,
       audio, input, automatic and typed bitrates, clean disconnect, host loss
@@ -55,8 +48,7 @@ published build and the benchmark reference.
       at the same resolution, FPS, bitrate and workload. Record the active backend,
       frame drops, frame times and CPU usage. Exercise the overlay, resize and
       minimize/restore. Check for stalls and excess CPU use while minimized.
-- [ ] Resolve regressions, repeat affected checks and publish the unsigned x64
-      and ARM64 portable preview with release notes and validation evidence.
+- [x] Publish the x64 and ARM64 portable preview with release notes and build evidence.
 
 #### v0.5.0 — Amaterasu compatibility
 
@@ -82,7 +74,7 @@ and the full UI redesign. Advanced profiles, SDK work and Amaterasu MultiSeat
 belong to v2. Remote PCVR follows in v3. See the [release plan](PORTING_PLAN.md#release-plan).
 
 
-## Latest release: v0.3.0
+## Previous release: v0.3.0
 
 **[v0.3.0 — Native Vulkan Release is published](https://github.com/Unitron07/Asteria-Windows/releases/tag/v0.3.0)**
 from `2f29a8963078dadbe4e5031791a6390098e4635d`, with exact-source x64/native ARM64 packages,
