@@ -48,8 +48,8 @@ template<class Stats> std::string formatStats(const Stats& stats,const PipelineS
             stats.maxHostProcessingLatency/10.0,stats.totalHostProcessingLatency/10.0/stats.framesWithHostProcessingLatency);
     if (stats.totalFrames) append("Frames dropped by your network connection: %.2f%%\n",percent(stats.networkDroppedFrames,stats.totalFrames));
     else append("Frames dropped by your network connection: N/A\n");
-    if (stats.decodedFrames) append("Frames dropped due to network jitter: %.2f%%\n",percent(stats.pacerDroppedFrames,stats.decodedFrames));
-    else append("Frames dropped due to network jitter: N/A\n");
+    if (stats.decodedFrames) append("Presentation/pacing drops: %.2f%%\n",percent(stats.pacerDroppedFrames,stats.decodedFrames));
+    else append("Presentation/pacing drops: N/A\n");
     if (stats.lastRtt) append("Average network latency: %u ms (variance: %u ms)\n",stats.lastRtt,stats.lastRttVariance);
     else append("Average network latency: N/A\n");
     if (stats.decodedFrames) append("Average decoding time: %.2f ms\n",stats.totalDecodeTimeUs/1000.0/stats.decodedFrames);

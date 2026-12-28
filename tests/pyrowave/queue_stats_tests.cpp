@@ -45,14 +45,16 @@ int main() {
     pipeline.assemblyUs=40000; pipeline.preparationUs=120000;
     const auto text=PyroWave::formatStats(merged,pipeline,2560,1440,3000000,true);
     for (const auto expected:{"2560x1440 50.00 FPS","network: 45.00 FPS","5.0/25.0/13.3 ms","connection: 10.00%",
-            "jitter: 25.00%","Average decoding time: 2.00 ms","Average frame queue delay: 3.00 ms",
+            "Presentation/pacing drops: 25.00%","Average decoding time: 2.00 ms","Average frame queue delay: 3.00 ms",
             "V-sync latency): 4.00 ms","network latency: N/A","GPU execution not measured",
             "Average frame assembly: 0.50 ms","Average parser / packet preparation: 1.50 ms","native GPU timestamps in log"})
         require(text.find(expected)!=std::string::npos);
+    require(text.find("network jitter")==std::string::npos);
     merged.lastRtt=13; merged.lastRttVariance=5;
     const auto cpu=PyroWave::formatStats(merged,{},2560,1440,3000000,false);
     require(cpu.find("13 ms (variance: 5 ms)")!=std::string::npos && cpu.find("readback not separable")!=std::string::npos);
     require(PyroWave::formatStats(Stats{}, {},128,128,1000000,false).find("Average decoding time: N/A")!=std::string::npos);
     require(PyroWave::formatStats(Stats{}, {},128,128,1000000,false).find("network connection: N/A")!=std::string::npos);
+    require(PyroWave::formatStats(Stats{}, {},128,128,1000000,false).find("Presentation/pacing drops: N/A")!=std::string::npos);
     std::cout<<"PASS: bounded latest-frame queue, retained redraw, stats windows, host latency, drops and timing\n";
 }
