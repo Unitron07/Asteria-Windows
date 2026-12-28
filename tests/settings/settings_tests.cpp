@@ -338,11 +338,20 @@ private slots:
         QVERIFY(expression("fpsComboBox.activeFocus").toBool());
         QTest::keyClick(&view,Qt::Key_Tab); QVERIFY(expression("codecComboBox.activeFocus").toBool());
         QTest::qWait(100);
+        QVERIFY(expression("settingsColumn2.x === settingsColumn1.width && settingsColumn2.y === 0").toBool());
         QVERIFY(view.grabWindow().save("settings-wide.png"));
         view.resize(640,1000); QTest::qWait(100);
         QVERIFY(expression("codecComboBox.x + codecComboBox.width <= codecComboBox.parent.width + 1").toBool());
         QVERIFY(expression("codecComboBox.y >= fpsComboBox.y").toBool());
+        QVERIFY(expression("settingsColumn2.x === 0 && settingsColumn2.y >= settingsColumn1.height").toBool());
+        QVERIFY(expression("contentHeight >= settingsColumn2.y + settingsColumn2.height").toBool());
+        QVERIFY(expression("captureSysKeysMode.x + captureSysKeysMode.width <= captureSysKeysMode.parent.width + 1").toBool());
         QVERIFY(view.grabWindow().save("settings-narrow.png"));
+        expression("contentY = settingsColumn2.y");
+        QTest::qWait(100);
+        QVERIFY(view.grabWindow().save("settings-narrow-input.png"));
+        view.resize(1400,1000); QTest::qWait(100);
+        QVERIFY(expression("settingsColumn2.x === settingsColumn1.width && settingsColumn2.y === 0").toBool());
     }
 };
 int main(int argc,char** argv) {

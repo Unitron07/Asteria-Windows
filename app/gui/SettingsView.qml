@@ -16,8 +16,10 @@ Flickable {
 
     boundsBehavior: Flickable.OvershootBounds
 
-    contentWidth: settingsColumn1.width > settingsColumn2.width ? settingsColumn1.width : settingsColumn2.width
-    contentHeight: settingsColumn1.height > settingsColumn2.height ? settingsColumn1.height : settingsColumn2.height
+    // A half-width input group must fit both the shortcut checkbox and its mode.
+    readonly property bool stacked: width < 1120
+    contentWidth: width
+    contentHeight: Math.max(settingsColumn1.height, settingsColumn2.y + settingsColumn2.height)
 
     ScrollBar.vertical: ScrollBar {
         anchors {
@@ -96,7 +98,7 @@ Flickable {
     Column {
         padding: 10
         id: settingsColumn1
-        width: settingsPage.width / 2
+        width: settingsPage.stacked ? settingsPage.width : settingsPage.width / 2
         spacing: 15
 
         GroupBox {
@@ -1434,9 +1436,10 @@ Flickable {
     Column {
         padding: 10
         rightPadding: 20
-        anchors.left: settingsColumn1.right
         id: settingsColumn2
-        width: settingsPage.width / 2
+        x: settingsPage.stacked ? 0 : settingsColumn1.width
+        y: settingsPage.stacked ? settingsColumn1.height : 0
+        width: settingsColumn1.width
         spacing: 15
 
         GroupBox {
@@ -1469,12 +1472,13 @@ Flickable {
                                   qsTr("NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.")
                 }
 
-                Row {
+                Flow {
                     spacing: 5
                     width: parent.width
 
                     CheckBox {
                         id: captureSysKeysCheck
+                        width: Math.min(implicitWidth, parent.width)
                         hoverEnabled: true
                         text: qsTr("Capture system keyboard shortcuts")
                         font.pointSize: 12
@@ -1489,10 +1493,9 @@ Flickable {
                     }
 
                     AutoResizingComboBox {
-                        // ignore setting the index at first, and actually set it when the component is loaded
+                        id: captureSysKeysMode
                         Component.onCompleted: {
                             if (!visible) {
-                                // Do nothing if the control won't even be visible
                                 return
                             }
 
