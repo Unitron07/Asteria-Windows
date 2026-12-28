@@ -49,6 +49,11 @@ The performance overlay shows network loss separately from **Presentation/pacing
 drops**. The latter counts discarded frames relative to decoded frames.
 Local presentation delays can increase it even with zero network loss.
 
+The bitrate field accepts decimal Mbps with a dot or comma. The range changes
+with the codec. **Automatic** follows resolution and frame rate. **Manual**
+keeps your selection within the codec limit. Choose **Use Default** to return
+to automatic adjustment.
+
 ## Hardware decoding
 
 Check that you extracted the complete package for your processor. Update the
@@ -65,6 +70,9 @@ controller, see the [Moonlight controller mapping guide](https://github.com/moon
 for the inherited SDL mapping procedure.
 
 ## Reporting a problem
+
+In development builds, **Copy error** copies the version and error message to
+your clipboard. Review the text before sharing. No report is sent automatically.
 
 Include the Asteria version shown in Settings, PC architecture, GPU, driver,
 host software and version, codec, resolution, FPS and bitrate. Explain what

@@ -315,6 +315,23 @@ private slots:
         // Typing the current automatic value keeps automatic mode.
         field->setProperty("text","708"); QVERIFY(QMetaObject::invokeMethod(field,"editingFinished"));
         QVERIFY(prefs->autoAdjustBitrate);
+        QVERIFY(expression("bitrateMode.text").toString().contains("Automatic"));
+        QVERIFY(expression("bitrateMode.text").toString().contains("3000"));
+        for (const auto& invalid : {"1e3", "0x20", "-1", "1,2.3", ""}) {
+            field->setProperty("text",invalid);
+            QVERIFY(QMetaObject::invokeMethod(field,"editingFinished"));
+            QCOMPARE(prefs->bitrateKbps,708000);
+            QVERIFY(prefs->autoAdjustBitrate);
+            QCOMPARE(field->property("text").toString(),QString("708"));
+            QVERIFY(!field->property("feedback").toString().isEmpty());
+        }
+        field->setProperty("text","3001"); QVERIFY(QMetaObject::invokeMethod(field,"editingFinished"));
+        QCOMPARE(prefs->bitrateKbps,3000000);
+        QVERIFY(field->property("feedback").toString().contains("3000"));
+        QVERIFY(expression("bitrateMode.text").toString().contains("Manual"));
+        QVERIFY(QMetaObject::invokeMethod(reset,"clicked"));
+        QVERIFY(field->property("feedback").toString().isEmpty());
+        QVERIFY(prefs->autoAdjustBitrate);
         // Use the actual tab focus chain and responsive Flow at both sizes.
         auto resolution=qobject_cast<QQuickItem*>(expression("resolutionComboBox").value<QObject*>()); QVERIFY(resolution);
         resolution->forceActiveFocus(Qt::TabFocusReason); QTest::keyClick(&view,Qt::Key_Tab);

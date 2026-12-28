@@ -9,11 +9,13 @@ NavigableDialog {
     property alias showSpinner: dialogSpinner.visible
     property alias imageSrc: dialogImage.source
 
+    property bool allowCopy: false
     property string helpText
     property string helpUrl : "https://github.com/Unitron07/Asteria-Windows/blob/main/docs/HELP.md#connection-problems"
     property string helpTextSeparator : " "
 
     onOpened: {
+        copiedTimer.stop()
         // Force keyboard focus on the label so keyboard navigation works
         if (dialogButtonBox.count > 0) {
             dialogButtonBox.itemAt(dialogButtonBox.count - 1).forceActiveFocus(Qt.TabFocus)
@@ -42,19 +44,45 @@ NavigableDialog {
             visible: !showSpinner
         }
 
-        Label {
-            property string dialogText
+        ColumnLayout {
+            spacing: 6
+            Label {
+                property string dialogText
 
-            id: dialogLabel
-            text: dialogText + ((helpText && (standardButtons & Dialog.Help)) ? (helpTextSeparator + helpText) : "")
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
-            elide: Label.ElideRight
+                id: dialogLabel
+                text: dialogText + ((helpText && (standardButtons & Dialog.Help)) ? (helpTextSeparator + helpText) : "")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                elide: Label.ElideRight
 
-            // Cap the width so the dialog doesn't grow horizontally forever. This
-            // will cause word wrap to kick in.
-            Layout.maximumWidth: 400
-            Layout.maximumHeight: 400
+                // Cap the width so the dialog doesn't grow horizontally forever. This
+                // will cause word wrap to kick in.
+                Layout.maximumWidth: 400
+                Layout.maximumHeight: 400
+            }
+
+            Button {
+                visible: dialog.allowCopy && !dialog.showSpinner && dialog.text.length > 0
+                flat: true
+                text: copiedTimer.running ? qsTr("Copied") : qsTr("Copy error")
+                onClicked: {
+                    // Copy only the displayed error and the build version, never the log.
+                    copyBuffer.text = "Asteria v" + Qt.application.version + "\n" + dialog.text
+                    copyBuffer.selectAll()
+                    copyBuffer.copy()
+                    copyBuffer.text = ""
+                    copiedTimer.restart()
+                }
+                Timer {
+                    id: copiedTimer
+                    interval: 2000
+                }
+                TextEdit {
+                    id: copyBuffer
+                    visible: false
+                    textFormat: TextEdit.PlainText
+                }
+            }
         }
     }
 

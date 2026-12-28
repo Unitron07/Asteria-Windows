@@ -718,6 +718,14 @@ Flickable {
                     // Escape restores the current value.
                     TextField {
                         id: bitrateField
+                        property string feedback: ""
+                        onTextEdited: feedback = ""
+                        onFeedbackChanged: if (feedback.length) feedbackTimer.restart()
+                        Timer {
+                            id: feedbackTimer
+                            interval: 5000
+                            onTriggered: bitrateField.feedback = ""
+                        }
 
                         function format(kbps) {
                             return (kbps / 1000.0).toString()
@@ -725,14 +733,19 @@ Flickable {
 
                         function commit() {
                             var input = text.trim().replace(",", ".")
-                            var mbps = Number(input)
-                            if (input !== "" && isFinite(mbps)) {
-                                var kbps = Math.max(500, Math.min(Math.round(mbps * 1000),
-                                                                  StreamingPreferences.maximumBitrateKbps))
+                            // Accept Mbps in decimal notation only. Number() alone also accepts
+                            // hex and scientific notation, which can silently select a high rate.
+                            if (/^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(input)) {
+                                var requested = Math.round(Number(input) * 1000)
+                                var kbps = Math.max(500, Math.min(requested, StreamingPreferences.maximumBitrateKbps))
+                                feedback = requested === kbps ? "" :
+                                        qsTr("Adjusted to %1 Mbps.").arg(format(kbps))
                                 if (kbps !== StreamingPreferences.bitrateKbps) {
                                     StreamingPreferences.autoAdjustBitrate = false
                                     StreamingPreferences.bitrateKbps = kbps
                                 }
+                            } else {
+                                feedback = qsTr("Enter a decimal number. The previous bitrate was kept.")
                             }
                             text = format(StreamingPreferences.bitrateKbps)
                         }
@@ -753,6 +766,7 @@ Flickable {
                             }
                         }
                         Keys.onEscapePressed: {
+                            feedback = ""
                             text = format(StreamingPreferences.bitrateKbps)
                             focus = false
                         }
@@ -763,6 +777,23 @@ Flickable {
                         font.pointSize: 12
                         anchors.verticalCenter: parent.verticalCenter
                     }
+                }
+
+                Label {
+                    width: parent.width
+                    id: bitrateMode
+                    text: (StreamingPreferences.autoAdjustBitrate ? qsTr("Automatic") : qsTr("Manual")) +
+                          "  ·  " + qsTr("Range: %1–%2 Mbps").arg(bitrateField.format(slider.from)).arg(bitrateField.format(slider.to))
+                    font.pointSize: 10
+                    wrapMode: Text.Wrap
+                }
+
+                Label {
+                    width: parent.width
+                    visible: text.length > 0
+                    text: bitrateField.feedback
+                    font.pointSize: 10
+                    wrapMode: Text.Wrap
                 }
 
                 Label {
@@ -791,6 +822,7 @@ Flickable {
                         snapMode: "SnapOnRelease"
                         width: Math.min(bitrateDesc.implicitWidth, parent.width - (resetBitrateButton.visible ? resetBitrateButton.width + parent.spacing : 0))
 
+                        onToChanged: if (bitrateField) bitrateField.feedback = ""
                         onValueChanged: {
                             // Don't overwrite a value the user is still typing.
                             if (!bitrateField.activeFocus) {
@@ -799,6 +831,7 @@ Flickable {
                         }
 
                         onMoved: {
+                            bitrateField.feedback = ""
                             StreamingPreferences.autoAdjustBitrate = false
                             StreamingPreferences.bitrateKbps = value
                         }
@@ -814,6 +847,7 @@ Flickable {
                         text: qsTr("Use Default (%1 Mbps)").arg(StreamingPreferences.defaultBitrateKbps / 1000.0)
                         visible: !StreamingPreferences.autoAdjustBitrate || StreamingPreferences.bitrateKbps !== StreamingPreferences.defaultBitrateKbps
                         onClicked: {
+                            bitrateField.feedback = ""
                             StreamingPreferences.useDefaultBitrate()
                         }
                     }
