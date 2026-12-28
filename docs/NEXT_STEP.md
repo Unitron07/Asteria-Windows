@@ -1,9 +1,8 @@
-# Next step — v0.5.0 host compatibility
+# Next step — v1.0.0 polish and stability
 
-[v0.4.0](RELEASE_NOTES_v0.4.0.md) is published. Start the Amaterasu checks
-with standard codecs, then verify PyroWave and retest Vibepollo. See the
-[release test record](VALIDATION.md#asteria-v040-release-record) for CI coverage.
-Live hardware and matched performance checks remain open.
+[v0.4.0](RELEASE_NOTES_v0.4.0.md) is published. Keep the Moonlight foundation
+and existing interface through v1.0. Collect the outstanding hardware results
+below. Host-specific integrations and architecture changes follow v1.0.
 
 ## Changes shipped in v0.4.0
 
@@ -50,7 +49,25 @@ Live hardware and matched performance checks remain open.
       minimize/restore. Check for stalls and excess CPU use while minimized.
 - [x] Publish the x64 and ARM64 portable preview with release notes and build evidence.
 
-#### v0.5.0 — Amaterasu compatibility
+#### v1.0.0 — Polish and stabilize
+
+- [ ] Verify the Asteria version in Settings and `--version` matches the release.
+      Update `app/asteria-version.txt` before building the release candidate.
+      Check the GitHub button, F1 and the Help actions in error dialogs.
+- [ ] Compare overlay readability over dark and light scenes in AV1 and PyroWave.
+      Toggle stats, resize, and confirm disconnect hints match the host quit setting.
+- [ ] Keep Moonlight PC and the existing Qt/QML interface. Polish session controls,
+      error messages and diagnostics, and fix measured performance regressions.
+- [ ] Verify settings and pairing upgrades, long sessions, repeated connections,
+      recovery and portable packages on real x64 and ARM64 hardware.
+- [ ] Finalize documentation, known limitations and release artifacts. Decide
+      PyroWave status separately. It can remain Experimental at v1.0.
+
+#### After v1.0 — Host compatibility and client architecture
+
+Compare Nightjar and Tsuki with the stable Asteria build before choosing an
+upstream. Test Rubylight and Amaterasu alongside Vibepollo. Reserve the full UI
+redesign, advanced profiles and MultiSeat for v2. Remote PCVR follows in v3.
 
 - [ ] Record host versions and test pairing, discovery, launch, standard codecs,
       HDR where supported, audio, input, disconnect and reconnect.
@@ -59,20 +76,6 @@ Live hardware and matched performance checks remain open.
       with unsupported offers. Repeat the compatibility checks on Vibepollo.
 - [ ] Publish the tested compatibility matrix and limitations. Document MultiSeat
       requirements for v2 without adding session management to this release.
-
-#### v1.0.0 — Polish and stabilize
-
-- [ ] Keep Moonlight PC and the existing Qt/QML interface. Polish session controls,
-      error messages and diagnostics, and fix measured performance regressions.
-- [ ] Verify settings and pairing upgrades, long sessions, repeated connections,
-      recovery and portable packages on real x64 and ARM64 hardware.
-- [ ] Finalize documentation, known limitations and release artifacts. Decide
-      PyroWave status separately. It can remain Experimental at v1.0.
-
-After v1.0, evaluate Tsuki against the stable build before committing to migration
-and the full UI redesign. Advanced profiles, SDK work and Amaterasu MultiSeat
-belong to v2. Remote PCVR follows in v3. See the [release plan](PORTING_PLAN.md#release-plan).
-
 
 ## Previous release: v0.3.0
 
@@ -181,7 +184,7 @@ The concrete order is under "Planned order" above. These rules still apply:
 
 P1b live records/FEC/partial recovery and bandwidth probing remain later work.
 v2 MultiSeat and v3 VR are future milestones, outside this task. Both need host
-support. Evaluate Amaterasu and its plugins first. VR does not require PyroWave. See [the roadmap](PORTING_PLAN.md#host-dependent-roadmap-boundaries).
+support. Evaluate available host capabilities first. VR does not require PyroWave. See [the roadmap](PORTING_PLAN.md#host-dependent-roadmap-boundaries).
 Old M2–M4 Apollo convenience work is deprioritized; its notes are retained as
 possible supporting integrations rather than standalone active milestones.
 

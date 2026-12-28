@@ -356,7 +356,9 @@ CenteredGridView {
         property bool segueToStream : false
         property string nextAppName: ""
         property int nextAppId: 0
-        text:qsTr("Are you sure you want to quit %1? Any unsaved progress will be lost.").arg(appName)
+        text: segueToStream
+              ? qsTr("Quit %1 on the host PC and start %2? Unsaved progress in %1 will be lost.").arg(appName).arg(nextAppName)
+              : qsTr("Quit %1 on the host PC? Unsaved progress will be lost.").arg(appName)
         standardButtons: Dialog.Yes | Dialog.No
 
         function quitApp() {

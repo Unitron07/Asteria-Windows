@@ -4,6 +4,7 @@ import QtQuick.Window 2.2
 
 import SdlGamepadKeyNavigation 1.0
 import Session 1.0
+import StreamingPreferences 1.0
 import SystemProperties 1.0
 
 Item {
@@ -154,8 +155,11 @@ Item {
             // in the hintText control itself to synchronize
             // with Session.exec() which requires no concurrent
             // gamepad usage.
-            hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(SdlGamepadKeyNavigation.getConnectedGamepads() > 0 ?
-                                                  qsTr("Start+Select+L1+R1") : qsTr("Ctrl+Alt+Shift+Q"))
+            const shortcut = SdlGamepadKeyNavigation.getConnectedGamepads() > 0
+                    ? qsTr("Start+Select+L1+R1") : qsTr("Ctrl+Alt+Shift+Q")
+            hintText.text = StreamingPreferences.quitAppAfter
+                    ? qsTr("Press %1 to disconnect and quit the host app. Save your progress first.").arg(shortcut)
+                    : qsTr("Press %1 to disconnect and leave the host app running.").arg(shortcut)
 
             // Stop GUI gamepad usage now
             SdlGamepadKeyNavigation.disable()
@@ -225,6 +229,8 @@ Item {
 
     Label {
         id: hintText
+        width: Math.max(0, parent.width - 48)
+        horizontalAlignment: Text.AlignHCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 50
         anchors.horizontalCenter: parent.horizontalCenter

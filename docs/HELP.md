@@ -14,9 +14,27 @@ the entire portable ZIP to a new folder before opening `Asteria.exe`.
 3. Enter the pairing PIN shown by Asteria in the host's pairing interface.
    Select an app or desktop from the library to start streaming.
 
+## Connection problems
+
 If discovery or pairing fails, check that the host is running and reachable
 from the client. Guest networks can prevent devices from reaching each other.
 Try the host's current local address before changing network settings.
+
+If a stream stops, check that the host is still online. Reopen the same PC
+and use **Resume Game** if available. **Quit Game** closes the remote app
+and can lose unsaved progress.
+
+## Windows streaming shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl + Alt + Shift + S | Show or hide performance stats |
+| Ctrl + Alt + Shift + Z | Release or recapture the mouse |
+| Ctrl + Alt + Shift + X | Toggle fullscreen |
+| Ctrl + Alt + Shift + Q | Disconnect from the stream |
+
+To leave the game running, keep **Quit app on host PC after ending stream**
+off. If enabled, a normal disconnect also asks the host to close the app.
 
 ## Video and bitrate
 
@@ -27,7 +45,7 @@ Once playback is smooth, raise the resolution or frame rate one step at a time.
 If audio starts but the screen stays black, lower the bitrate and reconnect.
 Switch back to Automatic to compare with a standard codec.
 
-The PyroWave overlay shows network loss separately from **Presentation/pacing
+The performance overlay shows network loss separately from **Presentation/pacing
 drops**. The latter counts discarded frames relative to decoded frames.
 Local presentation delays can increase it even with zero network loss.
 

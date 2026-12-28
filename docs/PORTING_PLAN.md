@@ -4,7 +4,7 @@
 
 [Windows streaming preview](RELEASE_NOTES_v0.4.0.md) shipped for x64 and native ARM64.
 See the [release record](VALIDATION.md#asteria-v040-release-record) for CI and
-hardware coverage. [Amaterasu compatibility](NEXT_STEP.md#planned-order) is next.
+hardware coverage. [v1.0 polish and stability](NEXT_STEP.md#planned-order) is next.
 
 ## Historical baseline — v0.3.0
 
@@ -66,22 +66,20 @@ precedence over the historical milestone numbers and engineering checklists.
 
 1. **v0.4.0 — Published.** The Moonlight sync, v27 dependencies, bitrate controls
    and native retry changes shipped. Matched Surface measurements remain open.
-2. **v0.5.0 — Amaterasu compatibility.** Test pairing, app launch, standard codecs,
-   PyroWave negotiation, HDR where supported, audio, input and reconnect. Retest
-   Vibepollo and document supported host versions. Identify MultiSeat requirements
-   here and leave implementation for v2.
-3. **v1.0.0 — Stable Windows release.** Polish the current Qt/QML interface and
+2. **v1.0.0 — Stable Windows release.** Polish the current Qt/QML interface and
    everyday session controls, improve errors and diagnostics, and fix measured
    performance problems. Qualify x64 and native ARM64 on hardware, verify upgrades
    and packaging, and publish support limits. PyroWave can remain Experimental.
 
 ### After v1.0
 
-- **v2.0 — Client architecture and MultiSeat.** Compare Tsuki against v1.0 on
+- **v2.0 — Client architecture and MultiSeat.** Compare Nightjar and Tsuki with v1.0 on
   x64 and ARM64 for codec support, Vulkan performance, input, packaging and SDK
   compatibility. Migrate if it meets those needs. Make the upstream decision
   before the full UI redesign and advanced global, host and app profiles.
-  Evaluate the plugin SDK and integrate Amaterasu isolated sessions.
+  Evaluate Rubylight and Amaterasu for isolated gaming while retaining
+  Vibepollo compatibility. Test controllers, keyboard and mouse, audio,
+  reconnects and simultaneous local use.
 - **v3.0 — Asteria VR.** Develop PCVR streaming, headset and controller tracking,
   stereo transport and rendering. Evaluate an Amaterasu host plugin for VR.
 
@@ -266,7 +264,7 @@ graduation decision. No universal speedup is promised.
 ## Isolated sessions / MultiSeat — v2.0 (historical M7)
 
 The host must remain usable locally while a remote user receives an isolated
-desktop. Test Amaterasu first, including whether the host supports concurrent
+desktop. Test Rubylight and Amaterasu, including whether the host supports concurrent
 local and remote sessions. Verify keyboard, mouse and audio isolation even when
 gamepad isolation works. See [responsibilities](#host-dependent-roadmap-boundaries).
 
@@ -315,14 +313,14 @@ spikes establish effort. M1A starts with existing Moonlight statistics; new
 instrumentation or pacing changes require a measured reason. P0-R and P0.5 are
 complete on the named targets; live P1a is owner-validated on ARM64, with broader
 qualification open. Stage 5 native device/lifecycle integration is owner-confirmed;
-v0.4.0 performance qualification, v0.5.0 host compatibility and v1.0 polish
+v0.4.0 performance follow-up and v1.0 polish
 precede the v2 client architecture decision and MultiSeat implementation.
 VR runtime/headset qualification follows isolated-session work. Profiles, P1b
 transport hardening and the old Apollo integrations do not define the active order.
 
 ## Host-dependent roadmap boundaries
 
-Asteria-Windows is the client repository. Start with Amaterasu's existing host
+Asteria-Windows is the client repository. Start with existing Rubylight and Amaterasu host
 features and evaluate plugins for missing capabilities. Consider a separate host
 fork only if a documented requirement cannot be met otherwise. MultiSeat and
 remote PCVR remain future work.

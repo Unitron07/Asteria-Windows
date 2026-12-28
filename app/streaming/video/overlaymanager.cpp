@@ -1,7 +1,9 @@
 #include "overlaymanager.h"
 #include "path.h"
 
+#include <QList>
 #include <QString>
+#include <QStandardPaths>
 
 #include <string.h>
 
@@ -13,7 +15,7 @@ OverlayManager::OverlayManager() :
 {
     memset(m_Overlays, 0, sizeof(m_Overlays));
 
-    m_Overlays[OverlayType::OverlayDebug].color = {0xD0, 0xD0, 0x00, 0xFF};
+    m_Overlays[OverlayType::OverlayDebug].color = {0xF5, 0xF7, 0xFF, 0xFF};
     m_Overlays[OverlayType::OverlayDebug].fontSize = 20;
 
     m_Overlays[OverlayType::OverlayStatusUpdate].color = {0xCC, 0x00, 0x00, 0xFF};
@@ -121,6 +123,46 @@ void OverlayManager::setOverlayRenderer(IOverlayRenderer* renderer)
     m_Renderer = renderer;
 }
 
+// The debug panel is rasterized only when stats change. Keep the existing
+// renderer handoff and leave the transient status messages outlined.
+static SDL_Surface* renderStatsPanel(TTF_Font* font, const char* text, SDL_Color color)
+{
+    if (!text || !*text) {
+        return nullptr;
+    }
+
+    constexpr int paddingX = 14;
+    constexpr int paddingY = 10;
+    constexpr int maxWidth = 1024 - 2 * paddingX;
+    int width = 1;
+    for (const auto& line : QByteArray(text).split('\n')) {
+        int pixels = 0;
+        if (TTF_SizeUTF8(font, line.constData(), &pixels, nullptr) == 0) {
+            width = qMax(width, pixels);
+        }
+    }
+
+    // Leave a little room for glyph bearings. Avoid a full-width backdrop
+    // when the longest line only occupies a fraction of the wrap limit.
+    auto glyphs = TTF_RenderUTF8_Blended_Wrapped(font, text, color, qMin(width + 4, maxWidth));
+    if (!glyphs) {
+        return nullptr;
+    }
+
+    auto panel = SDL_CreateRGBSurfaceWithFormat(0, glyphs->w + 2 * paddingX,
+                                                glyphs->h + 2 * paddingY, 32,
+                                                SDL_PIXELFORMAT_ARGB8888);
+    SDL_Rect dst = {paddingX, paddingY, glyphs->w, glyphs->h};
+    if (!panel || SDL_FillRect(panel, nullptr, SDL_MapRGBA(panel->format, 12, 16, 26, 205)) != 0 ||
+            SDL_SetSurfaceBlendMode(glyphs, SDL_BLENDMODE_BLEND) != 0 ||
+            SDL_BlitSurface(glyphs, nullptr, panel, &dst) != 0) {
+        SDL_FreeSurface(panel);
+        return glyphs;
+    }
+    SDL_FreeSurface(glyphs);
+    return panel;
+}
+
 void OverlayManager::notifyOverlayUpdated(OverlayType type)
 {
     QReadLocker lock(&m_OverlayRendererLock);
@@ -128,6 +170,17 @@ void OverlayManager::notifyOverlayUpdated(OverlayType type)
     if (m_Renderer == nullptr) {
         return;
     }
+
+#ifdef Q_OS_WIN32
+    // Use the installed Windows UI font when available. Keep ModeSeven as
+    // the portable fallback, including on systems without the font file.
+    if (type == OverlayDebug && !m_Overlays[type].font) {
+        const auto path = QStandardPaths::locate(QStandardPaths::FontsLocation, QStringLiteral("segoeui.ttf"));
+        if (!path.isEmpty()) {
+            m_Overlays[type].font = TTF_OpenFont(path.toUtf8().constData(), m_Overlays[type].fontSize);
+        }
+    }
+#endif
 
     // Construct the required font to render the overlay
     if (m_Overlays[type].font == nullptr) {
@@ -151,18 +204,15 @@ void OverlayManager::notifyOverlayUpdated(OverlayType type)
         }
     }
 
-    // Exchange the old surface with the new one
-    SDL_Surface* oldSurface = (SDL_Surface*)SDL_AtomicSetPtr(
-        (void**)&m_Overlays[type].surface,
-        m_Overlays[type].enabled ?
-            // The _Wrapped variant is required for line breaks to work
-            RenderTextOutlinedWrapped(m_Overlays[type].font,
-                                      m_Overlays[type].text,
-                                      m_Overlays[type].color,
-                                      {0, 0, 0, 255},
-                                      4,
-                                      1024)
-            : nullptr);
+    const auto& overlay = m_Overlays[type];
+    SDL_Surface* surface = nullptr;
+    if (overlay.enabled) {
+        surface = type == OverlayDebug
+                ? renderStatsPanel(overlay.font, overlay.text, overlay.color)
+                : RenderTextOutlinedWrapped(overlay.font, overlay.text, overlay.color, {0, 0, 0, 255}, 4, 1024);
+    }
+
+    SDL_Surface* oldSurface = (SDL_Surface*)SDL_AtomicSetPtr((void**)&m_Overlays[type].surface, surface);
 
     // Notify the renderer
     m_Renderer->notifyOverlayUpdated(type);

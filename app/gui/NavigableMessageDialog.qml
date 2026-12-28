@@ -10,7 +10,7 @@ NavigableDialog {
     property alias imageSrc: dialogImage.source
 
     property string helpText
-    property string helpUrl : "https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting"
+    property string helpUrl : "https://github.com/Unitron07/Asteria-Windows/blob/main/docs/HELP.md#connection-problems"
     property string helpTextSeparator : " "
 
     onOpened: {

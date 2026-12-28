@@ -45,9 +45,8 @@ with native Vulkan presentation for Experimental PyroWave.
 | Release | Focus |
 | --- | --- |
 | **v0.4.0** | Published for x64 and native ARM64. Matched PyroWave and AV1 measurements remain open. |
-| **v0.5.0** | Test Amaterasu pairing, streaming and PyroWave negotiation while preserving Vibepollo compatibility. |
 | **v1.0.0** | Polish the existing interface, improve diagnostics and qualify stability, performance and release packages on both architectures. |
-| **v2.0** | Evaluate Tsuki as the new upstream, redesign the interface on the chosen foundation, add advanced profiles and integrate Amaterasu MultiSeat. |
+| **v2.0** | Compare Nightjar and Tsuki with stable Asteria. Evaluate Rubylight and Amaterasu, MultiSeat, advanced profiles and a redesigned interface. |
 | **v3.0** | Develop remote PCVR with host and client support. |
 
 See the [release plan](docs/PORTING_PLAN.md#scope-and-dependency-order) and

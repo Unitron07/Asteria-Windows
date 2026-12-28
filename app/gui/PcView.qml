@@ -65,7 +65,7 @@ CenteredGridView {
     function addComplete(success, detectedPortBlocking)
     {
         if (!success) {
-            errorDialog.text = qsTr("Unable to connect to the specified PC.")
+            errorDialog.text = qsTr("Could not reach the host PC. Check that the streaming host is running and the address is correct.")
 
             if (detectedPortBlocking) {
                 errorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Asteria. Streaming over the Internet may not work while connected to this network.")
@@ -302,8 +302,6 @@ CenteredGridView {
     ErrorMessageDialog {
         id: errorDialog
 
-        // Using Setup-Guide here instead of Troubleshooting because it's likely that users
-        // will arrive here by forgetting to enable GameStream or not forwarding ports.
         helpUrl: ApplicationWindow.window.helpPageUrl + "#connecting-to-a-pc"
     }
 
