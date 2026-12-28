@@ -12,6 +12,8 @@ import SdlGamepadKeyNavigation 1.0
 
 ApplicationWindow {
     property bool pollingActive: false
+    readonly property string projectUrl: "https://github.com/Unitron07/Asteria-Windows"
+    readonly property string helpPageUrl: projectUrl + "/blob/main/docs/HELP.md"
 
     // Set by SettingsView to force the back operation to pop all
     // pages except the initial view. This is required when doing
@@ -314,26 +316,27 @@ ApplicationWindow {
             Label {
                 id: versionLabel
                 visible: stackView.currentItem instanceof SettingsView
-                text: qsTr("Version %1").arg(SystemProperties.versionString)
+                text: "Asteria v" + SystemProperties.versionString
                 font.pointSize: 12
                 horizontalAlignment: Qt.AlignRight
                 verticalAlignment: Qt.AlignVCenter
             }
 
             NavigableToolButton {
-                id: discordButton
+                id: sourceButton
                 visible: SystemProperties.hasBrowser &&
                          stackView.currentItem instanceof SettingsView
 
-                iconSource: "qrc:/res/discord.svg"
+                iconSource: "qrc:/res/source-code.svg"
 
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Join our community on Discord")
+                Accessible.name: qsTr("Asteria on GitHub")
+                ToolTip.text: sourceButton.Accessible.name
 
                 // TODO need to make sure browser is brought to foreground.
-                onClicked: Qt.openUrlExternally("https://github.com/Unitron07/Asteria-Windows");
+                onClicked: Qt.openUrlExternally(window.projectUrl);
 
                 Keys.onDownPressed: {
                     stackView.currentItem.forceActiveFocus(Qt.TabFocus)
@@ -414,7 +417,8 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Help") + (helpShortcut.nativeText ? (" ("+helpShortcut.nativeText+")") : "")
+                Accessible.name: qsTr("Asteria Help")
+                ToolTip.text: helpButton.Accessible.name + (helpShortcut.nativeText ? (" ("+helpShortcut.nativeText+")") : "")
 
                 Shortcut {
                     id: helpShortcut
@@ -424,7 +428,7 @@ ApplicationWindow {
                 }
 
                 // TODO need to make sure browser is brought to foreground.
-                onClicked: Qt.openUrlExternally("https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide");
+                onClicked: Qt.openUrlExternally(window.helpPageUrl);
 
                 Keys.onDownPressed: {
                     stackView.currentItem.forceActiveFocus(Qt.TabFocus)
@@ -480,7 +484,7 @@ ApplicationWindow {
         text: qsTr("No functioning hardware accelerated video decoder was detected by Asteria. " +
                    "Your streaming performance may be severely degraded in this configuration.")
         helpText: qsTr("Click the Help button for more information on solving this problem.")
-        helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
+        helpUrl: window.helpPageUrl + "#hardware-decoding"
     }
 
     NavigableMessageDialog {
@@ -488,7 +492,7 @@ ApplicationWindow {
         standardButtons: Dialog.Ok | Dialog.Cancel
         text: qsTr("This version of Asteria isn't optimized for your PC. Please download the '%1' version of Asteria for the best streaming performance.").arg(SystemProperties.friendlyNativeArchName)
         onAccepted: {
-            Qt.openUrlExternally("https://github.com/Unitron07/Asteria-Windows/releases");
+            Qt.openUrlExternally(window.projectUrl + "/releases");
         }
     }
 
@@ -498,7 +502,7 @@ ApplicationWindow {
         text: qsTr("Asteria detected gamepads without a mapping:") + "\n" + unmappedGamepads
         helpTextSeparator: "\n\n"
         helpText: qsTr("Click the Help button for information on how to map your gamepads.")
-        helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Gamepad-Mapping"
+        helpUrl: window.helpPageUrl + "#controllers"
     }
 
     // This dialog appears when quitting via keyboard or gamepad button

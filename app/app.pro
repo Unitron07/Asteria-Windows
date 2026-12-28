@@ -596,3 +596,6 @@ macx {
 
 VERSION = "$$cat(version.txt)"
 DEFINES += VERSION_STR=\\\"$$cat(version.txt)\\\"
+
+# Keep the Moonlight build version above separate from Asteria's release number.
+DEFINES += ASTERIA_VERSION_STR=\\\"$$cat(asteria-version.txt)\\\"

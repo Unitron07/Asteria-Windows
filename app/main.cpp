@@ -467,7 +467,7 @@ int main(int argc, char *argv[])
     SDL_SetMainReady();
 
     // Set the app version for the QCommandLineParser's showVersion() command
-    QCoreApplication::setApplicationVersion(VERSION_STR);
+    QCoreApplication::setApplicationVersion(ASTERIA_VERSION_STR);
 
     // Set these here to allow us to use the default QSettings constructor.
     // These also ensure that our cache directory is named correctly. As such,

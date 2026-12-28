@@ -1,5 +1,6 @@
 #include "autoupdatechecker.h"
 
+#include <QCoreApplication>
 #include <QNetworkReply>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -23,7 +24,7 @@ AutoUpdateChecker::AutoUpdateChecker(QObject *parent) :
     connect(m_Nam, &QNetworkAccessManager::finished,
             this, &AutoUpdateChecker::handleUpdateCheckRequestFinished);
 
-    QString currentVersion(VERSION_STR);
+    const QString currentVersion = QCoreApplication::applicationVersion();
     qDebug() << "Current Asteria version:" << currentVersion;
     m_CurrentVersion = QVersionNumber::fromString(currentVersion);
 

@@ -19,6 +19,8 @@ See the [release notes](docs/RELEASE_NOTES_v0.4.0.md) and
 
 > Download the unsigned portable build for [Windows ARM64](https://github.com/Unitron07/Asteria-Windows/releases/download/v0.4.0/Asteria-v0.4.0-windows-arm64-portable.zip) or [Windows x64](https://github.com/Unitron07/Asteria-Windows/releases/download/v0.4.0/Asteria-v0.4.0-windows-x64-portable.zip).
 
+[Setup and troubleshooting](docs/HELP.md) · [Report a problem](https://github.com/Unitron07/Asteria-Windows/issues/new/choose)
+
 ## Available now
 
 - Moonlight PC's existing discovery, pairing, streaming, resolution/frame-rate controls, keyboard/mouse input, gamepad support, audio, and performance statistics.
